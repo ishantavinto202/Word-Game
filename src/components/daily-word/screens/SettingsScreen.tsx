@@ -1,57 +1,25 @@
 import React, { memo, useCallback } from 'react';
-import { Pressable, ScrollView, Switch, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
+import * as Haptics from 'expo-haptics';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ArrowLeft } from 'phosphor-react-native';
+import {
+  Bell,
+  MusicNote,
+  SpeakerHigh,
+  TextAa,
+  Vibrate,
+} from 'phosphor-react-native';
 import { GAME_COLORS } from '../constants/colors';
+import { LARGE_TEXT_SCALE } from '../constants/config';
+import { TYPOGRAPHY } from '../constants/typography';
+import { SettingsHeader } from '../components/settings/SettingsHeader';
+import { SettingRow, SETTING_ICON_SIZE } from '../components/settings/SettingRow';
+import { SettingsGroup, SETTINGS_CONTAINER_MARGIN } from '../components/settings/SettingsGroup';
 import { useSettingsStore, selectSettings, selectLargeTextMode } from '../stores/settingsStore';
 import { useDailyWordHydration } from '../hooks/useHydration';
-import { LARGE_TEXT_SCALE } from '../constants/config';
 
-interface SettingRowProps {
-  label: string;
-  value: boolean;
-  onValueChange: (value: boolean) => void;
-  scale: number;
-  subtitle?: string;
-}
-
-const SettingRow = memo(function SettingRow({
-  label,
-  value,
-  onValueChange,
-  scale,
-  subtitle,
-}: SettingRowProps) {
-  return (
-    <View
-      style={{
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        paddingVertical: 14,
-        borderBottomWidth: 1,
-        borderBottomColor: '#E5E5E5',
-      }}
-    >
-      <View style={{ flex: 1 }}>
-        <Text style={{ fontSize: 16 * scale, color: GAME_COLORS.secondaryDark, fontWeight: '600' }}>
-          {label}
-        </Text>
-        {subtitle && (
-          <Text style={{ fontSize: 13 * scale, color: GAME_COLORS.secondaryLight, marginTop: 2 }}>
-            {subtitle}
-          </Text>
-        )}
-      </View>
-      <Switch
-        value={value}
-        onValueChange={onValueChange}
-        trackColor={{ false: GAME_COLORS.secondaryLight, true: GAME_COLORS.primary }}
-      />
-    </View>
-  );
-});
+const APP_VERSION = '1.0.0';
 
 function SettingsScreenComponent() {
   const router = useRouter();
@@ -61,75 +29,122 @@ function SettingsScreenComponent() {
   const largeText = useSettingsStore(selectLargeTextMode);
   const scale = largeText ? LARGE_TEXT_SCALE : 1;
 
+  const handleBack = useCallback(() => {
+    router.back();
+  }, [router]);
+
   const toggle = useCallback(
     (key: keyof typeof settings) => (value: boolean) => {
+      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       updateSetting(key, value);
     },
     [updateSetting],
   );
 
+  const iconColor = GAME_COLORS.secondaryLight;
+  const iconSize = SETTING_ICON_SIZE * scale;
+
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: GAME_COLORS.background }}>
-      <View
-        style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          paddingHorizontal: 16,
-          paddingVertical: 12,
-          backgroundColor: GAME_COLORS.secondaryDark,
-        }}
+    <SafeAreaView style={styles.screen} edges={['bottom']}>
+      <SettingsHeader onBack={handleBack} />
+      <ScrollView
+        style={styles.scrollView}
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
       >
-        <Pressable onPress={() => router.back()}>
-          <ArrowLeft size={24 * scale} color={GAME_COLORS.white} />
-        </Pressable>
-        <Text
-          style={{
-            flex: 1,
-            textAlign: 'center',
-            color: GAME_COLORS.white,
-            fontSize: 18 * scale,
-            fontWeight: '700',
-            marginRight: 24,
-          }}
-        >
-          Settings
-        </Text>
-      </View>
-      <ScrollView contentContainerStyle={{ padding: 20 }}>
-        <SettingRow
-          label="Sound"
-          value={settings.soundEnabled}
-          onValueChange={toggle('soundEnabled')}
+        <SettingsGroup
           scale={scale}
+          audioSection={
+            <>
+              <SettingRow
+                label="Sound"
+                icon={<SpeakerHigh size={iconSize} color={iconColor} weight="regular" />}
+                value={settings.soundEnabled}
+                onValueChange={toggle('soundEnabled')}
+                scale={scale}
+              />
+              <SettingRow
+                label="Music"
+                icon={<MusicNote size={iconSize} color={iconColor} weight="regular" />}
+                value={settings.musicEnabled}
+                onValueChange={toggle('musicEnabled')}
+                scale={scale}
+              />
+              <SettingRow
+                label="Haptics"
+                icon={<Vibrate size={iconSize} color={iconColor} weight="regular" />}
+                value={settings.hapticsEnabled}
+                onValueChange={toggle('hapticsEnabled')}
+                scale={scale}
+                isLast
+              />
+            </>
+          }
+          accessibilitySection={
+            <SettingRow
+              label="Large Text"
+              icon={<TextAa size={iconSize} color={iconColor} weight="regular" />}
+              value={settings.largeTextMode}
+              onValueChange={toggle('largeTextMode')}
+              scale={scale}
+              isLast
+            />
+          }
+          systemSection={
+            <SettingRow
+              label="Notifications"
+              icon={<Bell size={iconSize} color={iconColor} weight="regular" />}
+              value={settings.notificationsEnabled}
+              onValueChange={toggle('notificationsEnabled')}
+              scale={scale}
+              disabled
+              helperText="Coming soon"
+              isLast
+            />
+          }
         />
-        <SettingRow
-          label="Music"
-          value={settings.musicEnabled}
-          onValueChange={toggle('musicEnabled')}
-          scale={scale}
-        />
-        <SettingRow
-          label="Haptics"
-          value={settings.hapticsEnabled}
-          onValueChange={toggle('hapticsEnabled')}
-          scale={scale}
-        />
-        <SettingRow
-          label="Large Text"
-          value={settings.largeTextMode}
-          onValueChange={toggle('largeTextMode')}
-          scale={scale}
-        />
-        <SettingRow
-          label="Notifications"
-          value={settings.notificationsEnabled}
-          onValueChange={toggle('notificationsEnabled')}
-          scale={scale}
-          subtitle="Requires backend integration"
-        />
+
+        <View style={styles.footer}>
+          <Text
+            style={[
+              styles.footerText,
+              {
+                fontSize: TYPOGRAPHY.caption.fontSize * scale,
+              },
+            ]}
+          >
+            Word Game · v{APP_VERSION}
+          </Text>
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
 }
 
 export const SettingsScreen = memo(SettingsScreenComponent);
+
+const styles = StyleSheet.create({
+  screen: {
+    backgroundColor: GAME_COLORS.background,
+    flex: 1,
+  },
+  scrollView: {
+    flex: 1,
+  },
+  scrollContent: {
+    flexGrow: 1,
+    paddingBottom: 32,
+    paddingHorizontal: SETTINGS_CONTAINER_MARGIN,
+  },
+  footer: {
+    alignItems: 'center',
+    marginTop: 'auto',
+    paddingTop: 32,
+  },
+  footerText: {
+    color: GAME_COLORS.secondaryLight,
+    fontWeight: '500',
+    letterSpacing: 0.2,
+    opacity: 0.7,
+  },
+});

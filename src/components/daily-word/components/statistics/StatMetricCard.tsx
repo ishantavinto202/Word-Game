@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { GAME_COLORS } from '../../constants/colors';
 import { LARGE_TEXT_SCALE } from '../../constants/config';
-import { CARD_PADDING, CARD_RADIUS, CARD_SHADOW, TYPOGRAPHY } from '../../constants/typography';
+import { CARD_PADDING, CARD_RADIUS, TYPOGRAPHY } from '../../constants/typography';
 import { useSettingsStore, selectLargeTextMode } from '../../stores/settingsStore';
 
 interface StatMetricCardProps {
@@ -49,14 +49,13 @@ export const StatMetricCard = memo(StatMetricCardComponent);
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: GAME_COLORS.background,
+    backgroundColor: GAME_COLORS.surface,
     borderColor: GAME_COLORS.border,
     borderRadius: CARD_RADIUS,
     borderWidth: 1,
     flex: 1,
     minHeight: 88,
     padding: CARD_PADDING,
-    ...CARD_SHADOW,
   },
   value: {
     color: GAME_COLORS.secondaryDark,

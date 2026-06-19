@@ -1,10 +1,17 @@
-import React, { memo, useCallback } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { IconProps } from 'phosphor-react-native';
+import React, { memo, useCallback, useMemo } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { GAME_COLORS } from '../../constants/colors';
 import { LARGE_TEXT_SCALE } from '../../constants/config';
-import { CARD_PADDING, CARD_RADIUS, CARD_SHADOW, SPACING, TYPOGRAPHY } from '../../constants/typography';
-import { useSettingsStore, selectLargeTextMode } from '../../stores/settingsStore';
+import {
+  BUTTON_RADIUS,
+  PRIMARY_BUTTON_HEIGHT,
+  SPACING,
+  TYPOGRAPHY,
+} from '../../constants/typography';
+import { selectLargeTextMode, useSettingsStore } from '../../stores/settingsStore';
+
+const ACTION_ICON_SIZE = 20;
 
 interface ActionCardProps {
   title: string;
@@ -21,37 +28,40 @@ function ActionCardComponent({ title, subtitle, onPress, icon: Icon }: ActionCar
     onPress();
   }, [onPress]);
 
+  const accessibilityLabel = `${title}. ${subtitle}`;
+
+  const buttonLabel = useMemo(
+    () => `${title} ${subtitle.toLowerCase()}`,
+    [title, subtitle],
+  );
+
   return (
     <Pressable
       onPress={handlePress}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
       style={({ pressed }) => [
-        styles.card,
-        pressed && styles.cardPressed,
+        styles.button,
+        pressed && styles.buttonPressed,
       ]}
     >
-      <View style={styles.iconWrap}>
-        <Icon size={22 * scale} color={GAME_COLORS.secondaryDark} weight="bold" />
+      <View style={styles.buttonContent}>
+        <Icon
+          size={ACTION_ICON_SIZE * scale}
+          color={GAME_COLORS.white}
+          weight="fill"
+        />
+        <Text
+          style={[
+            styles.buttonLabel,
+            {
+              fontSize: TYPOGRAPHY.body.fontSize * scale,
+            },
+          ]}
+        >
+          {buttonLabel}
+        </Text>
       </View>
-      <Text
-        style={[
-          styles.title,
-          {
-            fontSize: TYPOGRAPHY.sectionTitle.fontSize * scale,
-          },
-        ]}
-      >
-        {title}
-      </Text>
-      <Text
-        style={[
-          styles.subtitle,
-          {
-            fontSize: TYPOGRAPHY.caption.fontSize * scale,
-          },
-        ]}
-      >
-        {subtitle}
-      </Text>
     </Pressable>
   );
 }
@@ -59,37 +69,29 @@ function ActionCardComponent({ title, subtitle, onPress, icon: Icon }: ActionCar
 export const ActionCard = memo(ActionCardComponent);
 
 const styles = StyleSheet.create({
-  card: {
-    backgroundColor: GAME_COLORS.background,
-    borderColor: GAME_COLORS.border,
-    borderRadius: CARD_RADIUS,
-    borderWidth: 1,
-    flex: 1,
-    minHeight: 120,
-    padding: CARD_PADDING,
-    ...CARD_SHADOW,
+  button: {
+    alignSelf: 'stretch',
+    width: '100%',
   },
-  cardPressed: {
-    opacity: 0.88,
-    transform: [{ scale: 0.985 }],
-  },
-  iconWrap: {
+  buttonContent: {
     alignItems: 'center',
-    backgroundColor: GAME_COLORS.surface,
-    borderRadius: 14,
-    height: 40,
+    alignSelf: 'stretch',
+    backgroundColor: GAME_COLORS.primary,
+    borderRadius: BUTTON_RADIUS,
+    flexDirection: 'column',
+    gap: 4,
     justifyContent: 'center',
-    width: 40,
+    minHeight: PRIMARY_BUTTON_HEIGHT,
+    paddingHorizontal: SPACING.xs,
+    paddingVertical: SPACING.sm,
+    width: '100%',
   },
-  title: {
-    color: GAME_COLORS.secondaryDark,
-    fontWeight: TYPOGRAPHY.sectionTitle.fontWeight,
-    letterSpacing: TYPOGRAPHY.sectionTitle.letterSpacing,
-    marginTop: SPACING.sm,
+  buttonPressed: {
+    opacity: 0.88,
   },
-  subtitle: {
-    color: GAME_COLORS.secondaryLight,
-    fontWeight: TYPOGRAPHY.caption.fontWeight,
-    marginTop: SPACING.xs,
+  buttonLabel: {
+    color: GAME_COLORS.white,
+    fontWeight: '700',
+    textAlign: 'center',
   },
 });

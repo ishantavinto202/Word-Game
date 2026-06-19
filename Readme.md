@@ -74,6 +74,7 @@ src/components/daily-word/
 │   ├── animations/        # Shake, confetti
 │   ├── board/             # GameBoard, GameRow, GameTile
 │   ├── common/            # ModeButton, StatCard, CountdownDisplay
+│   ├── archive/             # ArchiveHeader, ArchiveSummaryCard, ArchivePuzzleList
 │   ├── home/              # HomeHeader, TodaysPuzzleCard, ActionCard, NextPuzzleCountdown
 │   ├── hints/             # HintSection
 │   ├── keyboard/          # GameKeyboard, KeyboardKey
@@ -125,9 +126,20 @@ src/components/daily-word/
 
 ## Settings
 
-- Sound, Music, Haptics toggles
-- Large Text Mode (board, keyboard, overlays, statistics, results)
-- Notifications toggle (prepared for future backend)
+Premium grouped settings panel in `components/settings/`:
+
+| Component | Responsibility |
+|-----------|----------------|
+| `SettingsHeader` | Light header with safe-area spacing, circular back button, centered title |
+| `SettingsGroup` | Single elevated container with Audio, Accessibility, and System sections |
+| `SettingRow` | Icon + label row with custom toggle, separators, and optional helper text |
+| `GameToggle` | Spring-animated brand-purple toggle with subtle glow |
+
+- Sound, Music, Haptics toggles (Audio section)
+- Large Text Mode (Accessibility section; scales board, keyboard, overlays, statistics, results)
+- Notifications row (System section; visually disabled with “Coming soon” until backend is ready)
+- Compact version footer anchors the bottom of the screen
+- Light haptic feedback on toggle changes
 
 All settings persist via AsyncStorage.
 
@@ -153,20 +165,19 @@ The home screen uses a modular layout in `components/home/` with a shared typogr
 | `HomeHeader` | Single page title, subtitle, Stats/Settings actions |
 | `TodaysPuzzleCard` | Daily status, streak/wins, CTA button |
 | `NextPuzzleCountdown` | Isolated countdown timer (only this subtree rerenders on tick) |
-| `ActionCard` | Side-by-side Practice and Archive cards |
+| `ActionCard` | Full-width Practice and Archive primary buttons |
 
-Layout:
+---
 
-```text
-[Safe Area + 20px]
-Daily Word                    [Stats] [Settings]
-Keep your streak alive.
+## Archive Screen
 
-[16px]
+Modular layout in `components/archive/` matching Home and Statistics styling.
 
-Today's Puzzle Card
-Practice Card | Archive Card
-```
+| Component | Responsibility |
+|-----------|----------------|
+| `ArchiveHeader` | Shared `ScreenHeader` with back navigation |
+| `ArchiveSummaryCard` | Hero card with title, description, and available puzzle count |
+| `ArchivePuzzleList` | Elevated white list card with tappable puzzle rows |
 
 Typography scale:
 
@@ -270,6 +281,16 @@ rm -rf node_modules package-lock.json && npm install
 
 ## Changelog
 
+### 2026-06-19 — Daily Word UI consistency pass
+
+- Introduced shared design tokens in `constants/typography.ts` (`CONTAINER_RADIUS`, `BUTTON_RADIUS`, `SCREEN_HORIZONTAL_PADDING`, `SECTION_LABEL`, etc.).
+- Added reusable primitives: `ScreenHeader`, `GameButton`, `SurfaceCard`, and shared `overlayStyles`.
+- **Gameplay (priority):** aligned header with 44px back/timer pills, 24px horizontal rhythm, surface-styled hint panel, 12px key/tile radii, and 20px keyboard shell radius.
+- **Overlays:** unified Victory, Defeat, and Pause modals with consistent card styling, result panels, and primary/secondary `GameButton` actions.
+- **Archive:** replaced dark legacy header/list with premium `ScreenHeader`, grouped `SurfaceCard` rows, and footer density matching Settings.
+- **Statistics & Home:** removed drop shadows, aligned cards to surface + border treatment, and matched header/spacing to the Settings benchmark.
+- Settings screen left unchanged.
+
 ### 2026-06-18 — Project renamed to Word Game
 
 - Renamed project folder from `mark0` to `Word Game`.
@@ -304,6 +325,25 @@ Updated Daily Word color system:
 - Applied consistently across board tiles, keyboard, archive replay, statistics, and result screens
 
 Centralized in `LETTER_STATE_COLORS` within `constants/colors.ts`.
+
+### 2026-06-19 — Archive screen UI unification
+
+- Rebuilt Archive with `ArchiveHeader`, `ArchiveSummaryCard`, and `ArchivePuzzleList` to match Home and Statistics patterns.
+- White elevated cards with visible border, primary icons, section titles, and consistent spacing.
+
+### 2026-06-19 — Premium home screen redesign
+
+- Redesigned home as a hero-first layout: Today's Puzzle card with title, contextual description, compact stat chips, and a filled primary CTA.
+- Replaced bordered containers with elevated white cards (20px radius, soft shadows, 24px hero padding).
+- Practice and Archive are equal-width feature cards with neutral icons/titles and full-card tap targets.
+- Primary color reserved for CTAs and active countdown; header icons and card content use neutral tones.
+- Spacing aligned to 8pt grid with 24px section gaps.
+
+### 2026-06-19 — Home screen button hierarchy
+
+- Refactored Today's Puzzle card: Daily Puzzle is now a single full-width button with icon and label horizontally centered (44pt minimum touch target).
+- Practice and Archive are equal-width card buttons with icon, title, and subtitle as one tappable unit; icons and titles use primary color consistently.
+- Unified padding, icon sizing, text alignment, and accessibility labels across all home actions.
 
 ### 2026-06-18 — Home screen premium UI refactor
 

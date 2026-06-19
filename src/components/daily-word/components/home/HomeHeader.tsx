@@ -1,15 +1,14 @@
+import { ChartBar, Gear } from 'phosphor-react-native';
 import React, { memo, useCallback } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ChartBar, Gear } from 'phosphor-react-native';
 import { GAME_COLORS } from '../../constants/colors';
 import { LARGE_TEXT_SCALE } from '../../constants/config';
-import { SPACING, TYPOGRAPHY } from '../../constants/typography';
-import { useSettingsStore, selectLargeTextMode } from '../../stores/settingsStore';
+import { BACK_BUTTON_SIZE, SPACING, TYPOGRAPHY } from '../../constants/typography';
+import { selectLargeTextMode, useSettingsStore } from '../../stores/settingsStore';
 
-const HEADER_TOP_PADDING = 20;
-const ICON_BUTTON_SIZE = 44;
-const ICON_SIZE = 22;
+const HEADER_TOP_PADDING = SPACING.sm;
+const ICON_SIZE = 24;
 
 interface HomeHeaderProps {
   subtitle: string;
@@ -19,10 +18,15 @@ interface HomeHeaderProps {
 
 interface HeaderIconButtonProps {
   onPress: () => void;
+  accessibilityLabel: string;
   children: React.ReactNode;
 }
 
-function HeaderIconButtonComponent({ onPress, children }: HeaderIconButtonProps) {
+function HeaderIconButtonComponent({
+  onPress,
+  accessibilityLabel,
+  children,
+}: HeaderIconButtonProps) {
   const handlePress = useCallback(() => {
     onPress();
   }, [onPress]);
@@ -30,7 +34,9 @@ function HeaderIconButtonComponent({ onPress, children }: HeaderIconButtonProps)
   return (
     <Pressable
       onPress={handlePress}
-      hitSlop={8}
+      hitSlop={4}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
       style={({ pressed }) => [
         styles.iconButton,
         pressed && styles.iconButtonPressed,
@@ -51,35 +57,37 @@ function HomeHeaderComponent({ subtitle, onStatistics, onSettings }: HomeHeaderP
   return (
     <View style={[styles.wrapper, { paddingTop: insets.top + HEADER_TOP_PADDING }]}>
       <View style={styles.titleRow}>
-        <Text
-          style={[
-            styles.pageTitle,
-            {
-              fontSize: TYPOGRAPHY.pageTitle.fontSize * scale,
-            },
-          ]}
-        >
-          Daily Word
-        </Text>
+        <View style={styles.titleBlock}>
+          <Text
+            style={[
+              styles.pageTitle,
+              {
+                fontSize: TYPOGRAPHY.pageTitle.fontSize * scale,
+              },
+            ]}
+          >
+            Daily Word
+          </Text>
+          <Text
+            style={[
+              styles.subtitle,
+              {
+                fontSize: TYPOGRAPHY.body.fontSize * scale,
+              },
+            ]}
+          >
+            {subtitle}
+          </Text>
+        </View>
         <View style={styles.actions}>
-          <HeaderIconButton onPress={onStatistics}>
-            <ChartBar size={ICON_SIZE * scale} color={GAME_COLORS.primary} weight="bold" />
+          <HeaderIconButton onPress={onStatistics} accessibilityLabel="Statistics">
+            <ChartBar size={ICON_SIZE * scale} color={GAME_COLORS.secondaryDark} weight="regular" />
           </HeaderIconButton>
-          <HeaderIconButton onPress={onSettings}>
-            <Gear size={ICON_SIZE * scale} color={GAME_COLORS.primary} weight="bold" />
+          <HeaderIconButton onPress={onSettings} accessibilityLabel="Settings">
+            <Gear size={ICON_SIZE * scale} color={GAME_COLORS.secondaryDark} weight="regular" />
           </HeaderIconButton>
         </View>
       </View>
-      <Text
-        style={[
-          styles.subtitle,
-          {
-            fontSize: TYPOGRAPHY.body.fontSize * scale,
-          },
-        ]}
-      >
-        {subtitle}
-      </Text>
     </View>
   );
 }
@@ -88,39 +96,40 @@ export const HomeHeader = memo(HomeHeaderComponent);
 
 const styles = StyleSheet.create({
   wrapper: {
-    marginBottom: SPACING.sm,
+    marginBottom: SPACING.md,
   },
   titleRow: {
-    alignItems: 'center',
+    alignItems: 'flex-start',
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
+  titleBlock: {
+    flex: 1,
+    paddingRight: SPACING.xs,
+  },
   pageTitle: {
     color: GAME_COLORS.secondaryDark,
-    flex: 1,
     fontWeight: TYPOGRAPHY.pageTitle.fontWeight,
     letterSpacing: TYPOGRAPHY.pageTitle.letterSpacing,
   },
   subtitle: {
     color: GAME_COLORS.secondaryLight,
     fontWeight: TYPOGRAPHY.body.fontWeight,
+    lineHeight: 22,
     marginTop: SPACING.xs,
   },
   actions: {
     flexDirection: 'row',
     gap: SPACING.xs,
+    paddingTop: 4,
   },
   iconButton: {
     alignItems: 'center',
-    backgroundColor: GAME_COLORS.surface,
-    borderColor: GAME_COLORS.border,
-    borderRadius: ICON_BUTTON_SIZE / 2,
-    borderWidth: 1,
-    height: ICON_BUTTON_SIZE,
+    height: BACK_BUTTON_SIZE,
     justifyContent: 'center',
-    width: ICON_BUTTON_SIZE,
+    width: BACK_BUTTON_SIZE,
   },
   iconButtonPressed: {
-    opacity: 0.75,
+    opacity: 0.6,
   },
 });

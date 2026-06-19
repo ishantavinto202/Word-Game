@@ -1,10 +1,11 @@
 import React, { memo } from 'react';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
-import { GAME_COLORS } from '../../constants/colors';
+import { Modal, ScrollView, Text, View } from 'react-native';
 import type { CompletedGameResult } from '../../types';
+import { GameButton } from '../common/GameButton';
 import { useSettingsStore, selectLargeTextMode } from '../../stores/settingsStore';
 import { useStatisticsStore, selectStatistics } from '../../stores/statisticsStore';
 import { LARGE_TEXT_SCALE } from '../../constants/config';
+import { overlayStyles as styles } from './overlayStyles';
 
 interface DefeatOverlayProps {
   visible: boolean;
@@ -28,59 +29,34 @@ function DefeatOverlayComponent({
   return (
     <Modal visible={visible} transparent animationType="slide">
       <View style={styles.backdrop}>
-        <View style={styles.card}>
-          <Text
-            style={[
-              styles.eyebrow,
-              {
-                fontSize: 12 * scale,
-              },
-            ]}
-          >
-            ANSWER
-          </Text>
-          <Text
-            style={[
-              styles.word,
-              {
-                fontSize: 42 * scale,
-              },
-            ]}
-          >
-            {result.answer.toUpperCase()}
-          </Text>
+        <ScrollView
+          bounces={false}
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
+        >
+          <View style={styles.card}>
+            <Text style={[styles.eyebrow, { fontSize: 12 * scale }]}>Answer</Text>
+            <Text style={[styles.wordNeutral, { fontSize: 40 * scale }]}>
+              {result.answer.toUpperCase()}
+            </Text>
 
-          <View style={styles.results}>
-            <ResultRow label="Score" value={String(result.score)} scale={scale} />
-            <ResultRow
-              label="Best Streak"
-              value={String(statistics.bestStreak)}
-              scale={scale}
-            />
-            <ResultRow
-              label="Games Won"
-              value={String(statistics.gamesWon)}
-              scale={scale}
-            />
+            <View style={styles.results}>
+              <ResultRow label="Score" value={String(result.score)} scale={scale} />
+              <ResultRow label="Best Streak" value={String(statistics.bestStreak)} scale={scale} />
+              <ResultRow label="Games Won" value={String(statistics.gamesWon)} scale={scale} />
+            </View>
+
+            <View style={styles.buttonStack}>
+              <GameButton label="Practice Mode" onPress={onTryPractice} scale={scale} />
+              <GameButton
+                label="Home"
+                onPress={onBackHome}
+                variant="secondary"
+                scale={scale}
+              />
+            </View>
           </View>
-
-          <Pressable
-            onPress={onTryPractice}
-            style={({ pressed }) => [styles.primaryButton, pressed && styles.pressed]}
-          >
-            <Text style={[styles.primaryText, { fontSize: 16 * scale }]}>
-              Practice Mode
-            </Text>
-          </Pressable>
-          <Pressable
-            onPress={onBackHome}
-            style={({ pressed }) => [styles.secondaryButton, pressed && styles.pressed]}
-          >
-            <Text style={[styles.secondaryText, { fontSize: 16 * scale }]}>
-              Home
-            </Text>
-          </Pressable>
-        </View>
+        </ScrollView>
       </View>
     </Modal>
   );
@@ -98,90 +74,9 @@ const ResultRow = memo(function ResultRow({
   return (
     <View style={styles.resultRow}>
       <Text style={[styles.resultLabel, { fontSize: 14 * scale }]}>{label}</Text>
-      <Text style={[styles.resultValue, { fontSize: 16 * scale }]}>
-        {value}
-      </Text>
+      <Text style={[styles.resultValue, { fontSize: 16 * scale }]}>{value}</Text>
     </View>
   );
 });
 
 export const DefeatOverlay = memo(DefeatOverlayComponent);
-
-const styles = StyleSheet.create({
-  backdrop: {
-    alignItems: 'center',
-    backgroundColor: GAME_COLORS.overlay,
-    flex: 1,
-    justifyContent: 'center',
-    padding: 22,
-  },
-  card: {
-    backgroundColor: GAME_COLORS.white,
-    borderRadius: 26,
-    maxWidth: 350,
-    padding: 22,
-    width: '100%',
-  },
-  eyebrow: {
-    color: GAME_COLORS.secondaryLight,
-    fontWeight: '900',
-    letterSpacing: 1.3,
-    textAlign: 'center',
-  },
-  word: {
-    color: GAME_COLORS.secondaryDark,
-    fontWeight: '900',
-    letterSpacing: 4,
-    marginTop: 8,
-    textAlign: 'center',
-  },
-  results: {
-    backgroundColor: GAME_COLORS.surface,
-    borderColor: GAME_COLORS.border,
-    borderRadius: 18,
-    borderWidth: 1,
-    gap: 10,
-    marginTop: 18,
-    padding: 14,
-  },
-  resultRow: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-  resultLabel: {
-    color: GAME_COLORS.secondaryLight,
-    fontWeight: '700',
-  },
-  resultValue: {
-    color: GAME_COLORS.secondaryDark,
-    fontWeight: '900',
-  },
-  primaryButton: {
-    alignItems: 'center',
-    backgroundColor: GAME_COLORS.primary,
-    borderRadius: 16,
-    marginTop: 18,
-    paddingVertical: 15,
-  },
-  primaryText: {
-    color: GAME_COLORS.white,
-    fontWeight: '900',
-  },
-  secondaryButton: {
-    alignItems: 'center',
-    backgroundColor: GAME_COLORS.white,
-    borderColor: GAME_COLORS.border,
-    borderRadius: 16,
-    borderWidth: 1,
-    marginTop: 10,
-    paddingVertical: 14,
-  },
-  secondaryText: {
-    color: GAME_COLORS.secondaryDark,
-    fontWeight: '900',
-  },
-  pressed: {
-    opacity: 0.82,
-  },
-});

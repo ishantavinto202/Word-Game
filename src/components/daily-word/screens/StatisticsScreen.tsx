@@ -5,7 +5,7 @@ import { Fire, Lightning } from 'phosphor-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { GAME_COLORS } from '../constants/colors';
 import { LARGE_TEXT_SCALE } from '../constants/config';
-import { SPACING, TYPOGRAPHY } from '../constants/typography';
+import { SCREEN_HORIZONTAL_PADDING, SPACING, TYPOGRAPHY } from '../constants/typography';
 import { StatisticsHeader } from '../components/statistics/StatisticsHeader';
 import { StreakHeroCard } from '../components/statistics/StreakHeroCard';
 import { StatMetricCard } from '../components/statistics/StatMetricCard';
@@ -160,8 +160,8 @@ const styles = StyleSheet.create({
   },
   content: {
     gap: SPACING.sm,
-    paddingBottom: SPACING.md,
-    paddingHorizontal: SPACING.md,
+    paddingBottom: SPACING.lg,
+    paddingHorizontal: SCREEN_HORIZONTAL_PADDING,
   },
   sectionTitle: {
     color: GAME_COLORS.secondaryDark,

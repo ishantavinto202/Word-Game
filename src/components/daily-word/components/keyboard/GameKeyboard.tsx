@@ -6,6 +6,7 @@ import { KeyboardKey, type KeyboardKeyDebugLayout } from './KeyboardKey';
 import { useSettingsStore, selectLargeTextMode } from '../../stores/settingsStore';
 import { GAME_COLORS } from '../../constants/colors';
 import { LARGE_TEXT_SCALE } from '../../constants/config';
+import { CONTAINER_RADIUS, SPACING } from '../../constants/typography';
 
 const KEYBOARD_DEBUG = false;
 const HORIZONTAL_PADDING = 12;
@@ -213,11 +214,11 @@ export const GameKeyboard = memo(GameKeyboardComponent);
 const styles = StyleSheet.create({
   keyboard: {
     backgroundColor: GAME_COLORS.keyboardBg,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    paddingBottom: 10,
+    borderTopLeftRadius: CONTAINER_RADIUS,
+    borderTopRightRadius: CONTAINER_RADIUS,
+    paddingBottom: SPACING.sm,
     paddingHorizontal: HORIZONTAL_PADDING,
-    paddingTop: 10,
+    paddingTop: SPACING.sm,
   },
   row: {
     flexDirection: 'row',

@@ -5,7 +5,7 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 import { CheckCircle, XCircle } from 'phosphor-react-native';
 import { GAME_COLORS } from '../../constants/colors';
 import { LARGE_TEXT_SCALE } from '../../constants/config';
-import { CARD_PADDING, CARD_RADIUS, CARD_SHADOW, SPACING, TYPOGRAPHY } from '../../constants/typography';
+import { CARD_PADDING, CARD_RADIUS, SPACING, TYPOGRAPHY } from '../../constants/typography';
 import type { PlayHistoryEntry } from '../../types';
 import { useSettingsStore, selectLargeTextMode } from '../../stores/settingsStore';
 
@@ -103,12 +103,11 @@ export const PlayHistoryTimeline = memo(PlayHistoryTimelineComponent);
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: GAME_COLORS.background,
+    backgroundColor: GAME_COLORS.surface,
     borderColor: GAME_COLORS.border,
     borderRadius: CARD_RADIUS,
     borderWidth: 1,
     padding: CARD_PADDING,
-    ...CARD_SHADOW,
   },
   title: {
     color: GAME_COLORS.secondaryDark,

@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text } from 'react-native';
 import type { LayoutChangeEvent, View } from 'react-native';
 import { GAME_COLORS, LETTER_STATE_COLORS } from '../../constants/colors';
 import type { KeyState } from '../../types';
+import { BUTTON_RADIUS } from '../../constants/typography';
 import { LARGE_TEXT_SCALE } from '../../constants/config';
 import { useGameStore, selectKeyState } from '../../stores/gameStore';
 
@@ -123,7 +124,7 @@ export const KeyboardKey = memo(KeyboardKeyComponent);
 const styles = StyleSheet.create({
   key: {
     alignItems: 'center',
-    borderRadius: 9,
+    borderRadius: BUTTON_RADIUS,
     flexGrow: 0,
     flexShrink: 0,
     justifyContent: 'center',

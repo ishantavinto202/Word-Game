@@ -1,18 +1,18 @@
+import { useRouter } from 'expo-router';
+import { CalendarBlank, DiceFive } from 'phosphor-react-native';
 import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
-import { useRouter } from 'expo-router';
-import { CalendarBlank, Rows } from 'phosphor-react-native';
-import { GAME_COLORS } from '../constants/colors';
-import { SPACING } from '../constants/typography';
+import { ActionCard } from '../components/home/ActionCard';
 import { HomeHeader } from '../components/home/HomeHeader';
 import { TodaysPuzzleCard } from '../components/home/TodaysPuzzleCard';
-import { ActionCard } from '../components/home/ActionCard';
-import { useDailyWordHydration } from '../hooks/useHydration';
-import { puzzleProvider } from '../services/puzzleService';
-import { getTodayKey } from '../utils/dateUtils';
-import { loadGameSession } from '../services/persistenceService';
+import { GAME_COLORS } from '../constants/colors';
 import { STORAGE_KEYS } from '../constants/storageKeys';
-import { useStatisticsStore, selectStatistics } from '../stores/statisticsStore';
+import { SCREEN_HORIZONTAL_PADDING, SPACING } from '../constants/typography';
+import { useDailyWordHydration } from '../hooks/useHydration';
+import { loadGameSession } from '../services/persistenceService';
+import { puzzleProvider } from '../services/puzzleService';
+import { selectStatistics, useStatisticsStore } from '../stores/statisticsStore';
+import { getTodayKey } from '../utils/dateUtils';
 
 function HomeScreenComponent() {
   const router = useRouter();
@@ -97,7 +97,7 @@ function HomeScreenComponent() {
           <ActionCard
             title="Practice"
             subtitle="Random games"
-            icon={Rows}
+            icon={DiceFive}
             onPress={goToPractice}
           />
           <ActionCard
@@ -126,12 +126,15 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   container: {
-    paddingBottom: SPACING.md,
-    paddingHorizontal: SPACING.md,
+    gap: SPACING.md,
+    paddingBottom: SPACING.lg,
+    paddingHorizontal: SCREEN_HORIZONTAL_PADDING,
+    paddingTop: SPACING.xs,
   },
   actionRow: {
-    flexDirection: 'row',
+    alignSelf: 'stretch',
+    flexDirection: 'column',
     gap: SPACING.sm,
-    marginTop: SPACING.sm,
+    width: '100%',
   },
 });

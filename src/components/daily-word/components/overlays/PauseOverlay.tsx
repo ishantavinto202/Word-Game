@@ -1,39 +1,10 @@
 import React, { memo } from 'react';
-import { Modal, Pressable, Text, View } from 'react-native';
-import { GAME_COLORS } from '../../constants/colors';
+import { Modal, Text, View } from 'react-native';
+import { GameButton } from '../common/GameButton';
 import { useSettingsStore, selectLargeTextMode } from '../../stores/settingsStore';
 import { LARGE_TEXT_SCALE } from '../../constants/config';
-
-interface OverlayButtonProps {
-  label: string;
-  onPress: () => void;
-  primary?: boolean;
-  scale: number;
-}
-
-const OverlayButton = memo(function OverlayButton({
-  label,
-  onPress,
-  primary,
-  scale,
-}: OverlayButtonProps) {
-  return (
-    <Pressable
-      onPress={onPress}
-      style={{
-        backgroundColor: primary ? GAME_COLORS.primary : GAME_COLORS.secondaryDark,
-        borderRadius: 10,
-        paddingVertical: 14,
-        marginBottom: 10,
-        alignItems: 'center',
-      }}
-    >
-      <Text style={{ color: GAME_COLORS.white, fontSize: 16 * scale, fontWeight: '600' }}>
-        {label}
-      </Text>
-    </Pressable>
-  );
-});
+import { TYPOGRAPHY } from '../../constants/typography';
+import { overlayStyles as styles } from './overlayStyles';
 
 interface PauseOverlayProps {
   visible: boolean;
@@ -55,39 +26,24 @@ function PauseOverlayComponent({
 
   return (
     <Modal visible={visible} transparent animationType="fade">
-      <View
-        style={{
-          flex: 1,
-          backgroundColor: GAME_COLORS.overlay,
-          justifyContent: 'center',
-          alignItems: 'center',
-          padding: 24,
-        }}
-      >
-        <View
-          style={{
-            backgroundColor: GAME_COLORS.white,
-            borderRadius: 16,
-            padding: 24,
-            width: '100%',
-            maxWidth: 320,
-          }}
-        >
+      <View style={styles.centeredContent}>
+        <View style={styles.card}>
           <Text
-            style={{
-              fontSize: 22 * scale,
-              fontWeight: '700',
-              color: GAME_COLORS.secondaryDark,
-              textAlign: 'center',
-              marginBottom: 20,
-            }}
+            style={[
+              styles.modalTitle,
+              {
+                fontSize: TYPOGRAPHY.sectionTitle.fontSize * scale,
+              },
+            ]}
           >
             Paused
           </Text>
-          <OverlayButton label="Resume" onPress={onResume} primary scale={scale} />
-          <OverlayButton label="Restart" onPress={onRestart} scale={scale} />
-          <OverlayButton label="Settings" onPress={onSettings} scale={scale} />
-          <OverlayButton label="Exit" onPress={onExit} scale={scale} />
+          <View style={styles.buttonStack}>
+            <GameButton label="Resume" onPress={onResume} scale={scale} />
+            <GameButton label="Restart" onPress={onRestart} variant="secondary" scale={scale} />
+            <GameButton label="Settings" onPress={onSettings} variant="secondary" scale={scale} />
+            <GameButton label="Exit" onPress={onExit} variant="secondary" scale={scale} />
+          </View>
         </View>
       </View>
     </Modal>

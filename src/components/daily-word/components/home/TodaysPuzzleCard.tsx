@@ -1,10 +1,20 @@
+import { Fire, Play, Trophy } from 'phosphor-react-native';
 import React, { memo, useCallback, useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { CheckCircle, Play } from 'phosphor-react-native';
 import { GAME_COLORS } from '../../constants/colors';
 import { LARGE_TEXT_SCALE } from '../../constants/config';
-import { CARD_PADDING, CARD_RADIUS, CARD_SHADOW, SPACING, TYPOGRAPHY } from '../../constants/typography';
-import { useSettingsStore, selectLargeTextMode } from '../../stores/settingsStore';
+import {
+    BACK_BUTTON_SIZE,
+    BUTTON_RADIUS,
+    CARD_ELEVATION,
+    CARD_RADIUS,
+    CHIP_RADIUS,
+    HERO_CARD_PADDING,
+    PRIMARY_BUTTON_HEIGHT,
+    SPACING,
+    TYPOGRAPHY,
+} from '../../constants/typography';
+import { selectLargeTextMode, useSettingsStore } from '../../stores/settingsStore';
 import { NextPuzzleCountdown } from './NextPuzzleCountdown';
 
 interface TodaysPuzzleCardProps {
@@ -15,18 +25,32 @@ interface TodaysPuzzleCardProps {
   onPressDaily: () => void;
 }
 
-interface MetricProps {
+interface StatChipProps {
+  icon: React.ReactNode;
   label: string;
   value: number;
   scale: number;
 }
 
-function MetricComponent({ label, value, scale }: MetricProps) {
+function StatChipComponent({ icon, label, value, scale }: StatChipProps) {
   return (
-    <View style={styles.metric}>
+    <View style={styles.statChip}>
+      <View style={styles.statChipHeader}>
+        {icon}
+        <Text
+          style={[
+            styles.statChipValue,
+            {
+              fontSize: TYPOGRAPHY.sectionTitle.fontSize * scale,
+            },
+          ]}
+        >
+          {value}
+        </Text>
+      </View>
       <Text
         style={[
-          styles.metricLabel,
+          styles.statChipLabel,
           {
             fontSize: TYPOGRAPHY.caption.fontSize * scale,
           },
@@ -34,21 +58,11 @@ function MetricComponent({ label, value, scale }: MetricProps) {
       >
         {label}
       </Text>
-      <Text
-        style={[
-          styles.metricValue,
-          {
-            fontSize: TYPOGRAPHY.body.fontSize * scale,
-          },
-        ]}
-      >
-        {value}
-      </Text>
     </View>
   );
 }
 
-const Metric = memo(MetricComponent);
+const StatChip = memo(StatChipComponent);
 
 function TodaysPuzzleCardComponent({
   dailyCompleted,
@@ -64,93 +78,100 @@ function TodaysPuzzleCardComponent({
     onPressDaily();
   }, [onPressDaily]);
 
-  const statusContent = useMemo(() => {
+  const description = useMemo(() => {
     if (dailyCompleted) {
-      return (
-        <View style={styles.statusRow}>
-          <CheckCircle size={20 * scale} color={GAME_COLORS.primary} weight="fill" />
-          <Text
-            style={[
-              styles.statusText,
-              {
-                fontSize: TYPOGRAPHY.sectionTitle.fontSize * scale,
-              },
-            ]}
-          >
-            Solved
-          </Text>
-        </View>
-      );
+      return 'You solved today\u2019s puzzle. Nice work!';
     }
-
-    const statusLabel = dailyInProgress ? 'In Progress' : 'Ready to play';
-    return (
-      <Text
-        style={[
-          styles.statusText,
-          {
-            fontSize: TYPOGRAPHY.sectionTitle.fontSize * scale,
-          },
-        ]}
-      >
-        {statusLabel}
-      </Text>
-    );
-  }, [dailyCompleted, dailyInProgress, scale]);
+    if (dailyInProgress) {
+      return 'Pick up where you left off.';
+    }
+    return 'Solve today\u2019s word in 6 tries.';
+  }, [dailyCompleted, dailyInProgress]);
 
   const buttonLabel = useMemo(() => {
     if (dailyCompleted) return 'Completed Today';
-    if (dailyInProgress) return 'Continue Daily';
-    return 'Daily Puzzle';
+    if (dailyInProgress) return 'Continue Daily Puzzle';
+    return 'Play Daily Puzzle';
   }, [dailyCompleted, dailyInProgress]);
+
+  const iconSize = 18 * scale;
 
   return (
     <View style={styles.card}>
       <Text
         style={[
-          styles.eyebrow,
+          styles.title,
           {
-            fontSize: TYPOGRAPHY.caption.fontSize * scale,
+            fontSize: TYPOGRAPHY.sectionTitle.fontSize * scale,
           },
         ]}
       >
-        TODAY&apos;S PUZZLE
+        Today&apos;s Puzzle
       </Text>
 
-      <View style={styles.statusBlock}>{statusContent}</View>
+      <Text
+        style={[
+          styles.description,
+          {
+            fontSize: TYPOGRAPHY.body.fontSize * scale,
+          },
+        ]}
+      >
+        {description}
+      </Text>
 
-      <View style={styles.metricsRow}>
-        <Metric label="Streak" value={currentStreak} scale={scale} />
-        <View style={styles.metricDivider} />
-        <Metric label="Wins" value={gamesWon} scale={scale} />
+      <View style={styles.statsRow}>
+        <StatChip
+          icon={<Fire size={iconSize} color={GAME_COLORS.primary} weight="fill" />}
+          label="Streak"
+          value={currentStreak}
+          scale={scale}
+        />
+        <StatChip
+          icon={<Trophy size={iconSize} color={GAME_COLORS.primary} weight="fill" />}
+          label="Wins"
+          value={gamesWon}
+          scale={scale}
+        />
       </View>
-
-      {dailyCompleted && <NextPuzzleCountdown />}
 
       <Pressable
         onPress={handlePress}
         disabled={dailyCompleted}
+        accessibilityRole="button"
+        accessibilityLabel={buttonLabel}
+        accessibilityState={{ disabled: dailyCompleted }}
         style={({ pressed }) => [
           styles.primaryButton,
-          dailyCompleted && styles.primaryButtonDisabled,
           pressed && !dailyCompleted && styles.primaryButtonPressed,
         ]}
       >
-        {!dailyCompleted && (
-          <Play size={18 * scale} color={GAME_COLORS.white} weight="fill" />
-        )}
-        <Text
+        <View
           style={[
-            styles.primaryButtonText,
-            dailyCompleted && styles.primaryButtonTextDisabled,
-            {
-              fontSize: TYPOGRAPHY.body.fontSize * scale,
-            },
+            styles.primaryButtonContent,
+            dailyCompleted && styles.primaryButtonContentDisabled,
           ]}
         >
-          {buttonLabel}
-        </Text>
+          <Play
+            size={20 * scale}
+            color={dailyCompleted ? GAME_COLORS.secondaryLight : GAME_COLORS.white}
+            weight="fill"
+          />
+          <Text
+            style={[
+              styles.primaryButtonText,
+              dailyCompleted && styles.primaryButtonTextDisabled,
+              {
+                fontSize: TYPOGRAPHY.body.fontSize * scale,
+              },
+            ]}
+          >
+            {buttonLabel}
+          </Text>
+        </View>
       </Pressable>
+
+      {dailyCompleted && <NextPuzzleCountdown />}
     </View>
   );
 }
@@ -159,73 +180,71 @@ export const TodaysPuzzleCard = memo(TodaysPuzzleCardComponent);
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: GAME_COLORS.background,
-    borderColor: GAME_COLORS.border,
+    backgroundColor: GAME_COLORS.white,
     borderRadius: CARD_RADIUS,
-    borderWidth: 1,
-    padding: CARD_PADDING,
-    ...CARD_SHADOW,
+    padding: HERO_CARD_PADDING,
+    ...CARD_ELEVATION,
   },
-  eyebrow: {
-    color: GAME_COLORS.secondaryLight,
-    fontWeight: TYPOGRAPHY.caption.fontWeight,
-    letterSpacing: TYPOGRAPHY.caption.letterSpacing,
-  },
-  statusBlock: {
-    marginTop: SPACING.sm,
-  },
-  statusRow: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: SPACING.xs,
-  },
-  statusText: {
+  title: {
     color: GAME_COLORS.secondaryDark,
     fontWeight: TYPOGRAPHY.sectionTitle.fontWeight,
     letterSpacing: TYPOGRAPHY.sectionTitle.letterSpacing,
   },
-  metricsRow: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    marginTop: SPACING.sm,
-  },
-  metric: {
-    flex: 1,
-  },
-  metricLabel: {
+  description: {
     color: GAME_COLORS.secondaryLight,
-    fontWeight: TYPOGRAPHY.caption.fontWeight,
+    fontWeight: TYPOGRAPHY.body.fontWeight,
+    lineHeight: 22,
+    marginTop: SPACING.xs,
   },
-  metricValue: {
-    color: GAME_COLORS.secondaryDark,
-    fontWeight: '800',
-    marginTop: 4,
-  },
-  metricDivider: {
-    backgroundColor: GAME_COLORS.border,
-    height: 32,
-    marginHorizontal: SPACING.sm,
-    width: 1,
-  },
-  primaryButton: {
-    alignItems: 'center',
-    backgroundColor: GAME_COLORS.primary,
-    borderRadius: 16,
+  statsRow: {
     flexDirection: 'row',
     gap: SPACING.xs,
-    justifyContent: 'center',
+    marginBottom: SPACING.sm,
     marginTop: SPACING.sm,
-    minHeight: 52,
   },
-  primaryButtonDisabled: {
+  statChip: {
+    backgroundColor: GAME_COLORS.surface,
+    borderRadius: CHIP_RADIUS,
+    flex: 1,
+    minHeight: BACK_BUTTON_SIZE,
+    paddingHorizontal: SPACING.sm,
+    paddingVertical: SPACING.xs,
+  },
+  statChipHeader: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 6,
+  },
+  statChipValue: {
+    color: GAME_COLORS.secondaryDark,
+    fontWeight: '800',
+  },
+  statChipLabel: {
+    color: GAME_COLORS.secondaryLight,
+    fontWeight: TYPOGRAPHY.caption.fontWeight,
+    marginTop: 4,
+  },
+  primaryButton: {
+    width: '100%',
+  },
+  primaryButtonContent: {
+    alignItems: 'center',
+    backgroundColor: GAME_COLORS.primary,
+    borderRadius: BUTTON_RADIUS,
+    flexDirection: 'row',
+    gap: SPACING.xs,
+    height: PRIMARY_BUTTON_HEIGHT,
+    justifyContent: 'center',
+  },
+  primaryButtonContentDisabled: {
     backgroundColor: GAME_COLORS.surfaceStrong,
   },
   primaryButtonPressed: {
-    opacity: 0.9,
+    opacity: 0.88,
   },
   primaryButtonText: {
     color: GAME_COLORS.white,
-    fontWeight: '800',
+    fontWeight: '700',
   },
   primaryButtonTextDisabled: {
     color: GAME_COLORS.secondaryLight,

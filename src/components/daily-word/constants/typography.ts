@@ -24,15 +24,38 @@ export const SPACING = {
   xs: 8,
   sm: 16,
   md: 24,
+  lg: 32,
 } as const;
 
-export const CARD_RADIUS = 24;
-export const CARD_PADDING = 24;
+export const CONTAINER_RADIUS = 20;
+export const BUTTON_RADIUS = 14;
+export const CHIP_RADIUS = 12;
+export const BACK_BUTTON_SIZE = 44;
+export const PRIMARY_BUTTON_HEIGHT = 52;
+export const SCREEN_TITLE_SIZE = 30;
+export const SCREEN_HORIZONTAL_PADDING = 24;
 
-export const CARD_SHADOW = {
+/** @deprecated Use CONTAINER_RADIUS */
+export const CARD_RADIUS = CONTAINER_RADIUS;
+export const CARD_PADDING = 20;
+export const HERO_CARD_PADDING = 24;
+
+export const CARD_ELEVATION = {
   shadowColor: '#282828',
   shadowOffset: { width: 0, height: 4 },
-  shadowOpacity: 0.06,
+  shadowOpacity: 0.07,
   shadowRadius: 12,
   elevation: 3,
+} as const;
+
+export const SECTION_LABEL = {
+  fontWeight: '700' as const,
+  letterSpacing: 0.8,
+  textTransform: 'uppercase' as const,
+};
+
+export const SURFACE_STYLE = {
+  backgroundColor: '#FFFFFF',
+  borderRadius: CONTAINER_RADIUS,
+  ...CARD_ELEVATION,
 } as const;

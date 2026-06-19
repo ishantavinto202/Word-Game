@@ -2,7 +2,7 @@ import React, { memo, useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { GAME_COLORS } from '../../constants/colors';
 import { LARGE_TEXT_SCALE } from '../../constants/config';
-import { TYPOGRAPHY } from '../../constants/typography';
+import { SPACING, TYPOGRAPHY } from '../../constants/typography';
 import { formatCountdown, getMsUntilNextPuzzle } from '../../utils/dateUtils';
 import { useSettingsStore, selectLargeTextMode } from '../../stores/settingsStore';
 
@@ -29,13 +29,13 @@ function NextPuzzleCountdownComponent() {
           },
         ]}
       >
-        Next Puzzle
+        Next puzzle in
       </Text>
       <Text
         style={[
           styles.timer,
           {
-            fontSize: 28 * scale,
+            fontSize: TYPOGRAPHY.sectionTitle.fontSize * scale,
           },
         ]}
       >
@@ -49,19 +49,19 @@ export const NextPuzzleCountdown = memo(NextPuzzleCountdownComponent);
 
 const styles = StyleSheet.create({
   container: {
-    marginTop: 16,
+    marginTop: SPACING.xs,
   },
   label: {
     color: GAME_COLORS.secondaryLight,
     fontWeight: TYPOGRAPHY.caption.fontWeight,
-    letterSpacing: TYPOGRAPHY.caption.letterSpacing,
-    textTransform: 'uppercase',
+    textAlign: 'center',
   },
   timer: {
     color: GAME_COLORS.primary,
     fontVariant: ['tabular-nums'],
     fontWeight: '800',
-    letterSpacing: -0.5,
+    letterSpacing: -0.3,
     marginTop: 4,
+    textAlign: 'center',
   },
 });

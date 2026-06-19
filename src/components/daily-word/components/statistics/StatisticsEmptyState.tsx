@@ -4,7 +4,7 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 import { ChartBar } from 'phosphor-react-native';
 import { GAME_COLORS } from '../../constants/colors';
 import { LARGE_TEXT_SCALE } from '../../constants/config';
-import { CARD_PADDING, CARD_RADIUS, CARD_SHADOW, SPACING, TYPOGRAPHY } from '../../constants/typography';
+import { BUTTON_RADIUS, CARD_PADDING, CARD_RADIUS, SPACING, TYPOGRAPHY } from '../../constants/typography';
 import { useSettingsStore, selectLargeTextMode } from '../../stores/settingsStore';
 
 function StatisticsEmptyStateComponent() {
@@ -45,17 +45,18 @@ export const StatisticsEmptyState = memo(StatisticsEmptyStateComponent);
 const styles = StyleSheet.create({
   card: {
     alignItems: 'center',
-    backgroundColor: GAME_COLORS.background,
+    backgroundColor: GAME_COLORS.surface,
     borderColor: GAME_COLORS.border,
     borderRadius: CARD_RADIUS,
     borderWidth: 1,
     padding: CARD_PADDING,
-    ...CARD_SHADOW,
   },
   iconWrap: {
     alignItems: 'center',
-    backgroundColor: GAME_COLORS.surface,
-    borderRadius: 18,
+    backgroundColor: GAME_COLORS.background,
+    borderColor: GAME_COLORS.border,
+    borderRadius: BUTTON_RADIUS,
+    borderWidth: 1,
     height: 56,
     justifyContent: 'center',
     width: 56,

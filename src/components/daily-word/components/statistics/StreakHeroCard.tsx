@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { GAME_COLORS } from '../../constants/colors';
 import { LARGE_TEXT_SCALE } from '../../constants/config';
-import { CARD_PADDING, CARD_RADIUS, CARD_SHADOW, SPACING, TYPOGRAPHY } from '../../constants/typography';
+import { CARD_PADDING, CARD_RADIUS, SPACING, TYPOGRAPHY } from '../../constants/typography';
 import { useSettingsStore, selectLargeTextMode } from '../../stores/settingsStore';
 import { getStreakMessage } from '../../utils/statisticsUtils';
 
@@ -60,7 +60,6 @@ const styles = StyleSheet.create({
     backgroundColor: GAME_COLORS.primary,
     borderRadius: CARD_RADIUS,
     padding: CARD_PADDING,
-    ...CARD_SHADOW,
   },
   value: {
     color: GAME_COLORS.white,

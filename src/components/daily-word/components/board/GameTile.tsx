@@ -8,6 +8,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { GAME_COLORS, LETTER_STATE_COLORS } from '../../constants/colors';
 import type { TileState } from '../../types';
+import { BUTTON_RADIUS } from '../../constants/typography';
 import { LARGE_TEXT_SCALE } from '../../constants/config';
 
 const SCREEN_WIDTH = Dimensions.get('window').width;
@@ -120,7 +121,7 @@ export const GameTile = memo(GameTileComponent);
 const styles = StyleSheet.create({
   tile: {
     alignItems: 'center',
-    borderRadius: 10,
+    borderRadius: BUTTON_RADIUS,
     borderWidth: 2,
     justifyContent: 'center',
     margin: 3,
