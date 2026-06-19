@@ -5,7 +5,6 @@ export function useGameActions() {
   const pressLetter = useGameStore((s) => s.pressLetter);
   const deleteLetter = useGameStore((s) => s.deleteLetter);
   const submitGuess = useGameStore((s) => s.submitGuess);
-  const useHint = useGameStore((s) => s.useHint);
   const pauseGame = useGameStore((s) => s.pauseGame);
   const resumeGame = useGameStore((s) => s.resumeGame);
   const restartGame = useGameStore((s) => s.restartGame);
@@ -25,7 +24,6 @@ export function useGameActions() {
 
   return {
     onKeyPress,
-    useHint,
     pauseGame,
     resumeGame,
     restartGame,

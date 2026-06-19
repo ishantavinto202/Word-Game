@@ -10,14 +10,12 @@ import { overlayStyles as styles } from './overlayStyles';
 interface DefeatOverlayProps {
   visible: boolean;
   result: CompletedGameResult | null;
-  onTryPractice: () => void;
   onBackHome: () => void;
 }
 
 function DefeatOverlayComponent({
   visible,
   result,
-  onTryPractice,
   onBackHome,
 }: DefeatOverlayProps) {
   const largeText = useSettingsStore(selectLargeTextMode);
@@ -47,13 +45,7 @@ function DefeatOverlayComponent({
             </View>
 
             <View style={styles.buttonStack}>
-              <GameButton label="Practice Mode" onPress={onTryPractice} scale={scale} />
-              <GameButton
-                label="Home"
-                onPress={onBackHome}
-                variant="secondary"
-                scale={scale}
-              />
+              <GameButton label="Home" onPress={onBackHome} scale={scale} />
             </View>
           </View>
         </ScrollView>

@@ -11,7 +11,7 @@ import {
   saveGameSession,
   removeGameSession,
 } from '../services/persistenceService';
-import { puzzleProvider, getWordCategory, getVowelHint } from '../services/puzzleService';
+import { puzzleProvider } from '../services/puzzleService';
 import { statisticsService } from '../services/statisticsService';
 import { audioService } from '../services/audioService';
 import { getTodayKey } from '../utils/dateUtils';
@@ -21,7 +21,6 @@ import type {
   GameMode,
   GameSession,
   GameStatus,
-  HintType,
   TileData,
   CompletedGameResult,
 } from '../types';
@@ -42,7 +41,6 @@ interface GameStoreActions {
   pressLetter: (letter: string) => void;
   deleteLetter: () => void;
   submitGuess: () => void;
-  useHint: (type: HintType) => void;
   pauseGame: () => void;
   resumeGame: () => void;
   restartGame: () => void;
@@ -68,8 +66,6 @@ function createInitialSession(
     currentCol: 0,
     guesses: [],
     keyboardState: {},
-    hintsUsed: { category: false, firstLetter: false, vowel: false },
-    hintsRevealed: {},
     status: 'playing',
     score: 0,
     startedAt: Date.now(),
@@ -266,7 +262,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
         const won = guess === finalState.answer.toLowerCase();
         const lost = !won && rowIndex >= MAX_GUESSES - 1;
         const attempts = guesses.length;
-        const score = won ? calculateScore(attempts, finalState.hintsUsed) : 0;
+        const score = won ? calculateScore(attempts) : 0;
         const elapsedMs = Date.now() - finalState.startedAt;
         const status: GameStatus = won ? 'won' : lost ? 'lost' : 'playing';
 
@@ -327,31 +323,6 @@ export const useGameStore = create<GameStore>((set, get) => ({
     setTimeout(revealNext, REVEAL_DELAY_MS);
   },
 
-  useHint: (type) => {
-    const state = get();
-    if (state.status !== 'playing' || state.isSubmitting) return;
-
-    const hintsUsed = { ...state.hintsUsed };
-    const hintsRevealed = { ...state.hintsRevealed };
-
-    if (type === 'category' && !hintsUsed.category) {
-      hintsUsed.category = true;
-      hintsRevealed.category = getWordCategory(state.answer);
-    } else if (type === 'firstLetter' && !hintsUsed.firstLetter) {
-      hintsUsed.firstLetter = true;
-      hintsRevealed.firstLetter = state.answer[0].toUpperCase();
-    } else if (type === 'vowel' && !hintsUsed.vowel) {
-      hintsUsed.vowel = true;
-      hintsRevealed.vowel = getVowelHint(state.answer);
-    } else {
-      return;
-    }
-
-    set({ hintsUsed, hintsRevealed });
-    get().triggerHaptic('light');
-    get().persist();
-  },
-
   pauseGame: () => {
     const state = get();
     if (state.status === 'playing') {
@@ -396,8 +367,6 @@ export const useGameStore = create<GameStore>((set, get) => ({
       currentCol: state.currentCol,
       guesses: state.guesses,
       keyboardState: state.keyboardState,
-      hintsUsed: state.hintsUsed,
-      hintsRevealed: state.hintsRevealed,
       status: state.status,
       score: state.score,
       startedAt: state.startedAt,

@@ -1,41 +1,40 @@
-import React, { memo, useCallback, useMemo } from 'react';
-import { ScrollView, StyleSheet, Text } from 'react-native';
+import React, { memo, useCallback } from 'react';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { ArchiveCalendar } from '../components/archive/ArchiveCalendar';
 import { ArchiveHeader } from '../components/archive/ArchiveHeader';
-import { ArchivePuzzleList } from '../components/archive/ArchivePuzzleList';
-import { ArchiveSummaryCard } from '../components/archive/ArchiveSummaryCard';
+import { ArchivePuzzleDetailsCard } from '../components/archive/ArchivePuzzleDetailsCard';
 import { GAME_COLORS } from '../constants/colors';
-import { LARGE_TEXT_SCALE } from '../constants/config';
-import { SCREEN_HORIZONTAL_PADDING, SPACING, TYPOGRAPHY } from '../constants/typography';
 import {
-  formatDisplayDate,
-  getArchiveDateKeys,
-  getTodayKey,
-} from '../utils/dateUtils';
-import { puzzleProvider } from '../services/puzzleService';
+  CARD_ELEVATION,
+  CONTAINER_RADIUS,
+  SCREEN_HORIZONTAL_PADDING,
+  SPACING,
+} from '../constants/typography';
+import { useArchiveCalendar } from '../hooks/useArchiveCalendar';
 import { useDailyWordHydration } from '../hooks/useHydration';
-import { useSettingsStore, selectLargeTextMode } from '../stores/settingsStore';
 
 function ArchiveScreenComponent() {
   const router = useRouter();
   useDailyWordHydration();
-  const largeText = useSettingsStore(selectLargeTextMode);
-  const scale = largeText ? LARGE_TEXT_SCALE : 1;
 
-  const dateKeys = useMemo(() => {
-    const end = getTodayKey();
-    const start = puzzleProvider.getArchiveStartDateKey();
-    return getArchiveDateKeys(start, end).reverse();
-  }, []);
-
-  const displayDates = useMemo(() => {
-    const map: Record<string, string> = {};
-    for (const dateKey of dateKeys) {
-      map[dateKey] = formatDisplayDate(dateKey);
-    }
-    return map;
-  }, [dateKeys]);
+  const {
+    todayKey,
+    visibleMonth,
+    selectedDateKey,
+    selectedStatus,
+    statuses,
+    weeks,
+    loading,
+    canGoPrevious,
+    canGoNext,
+    monthHasPuzzles,
+    goToPreviousMonth,
+    goToNextMonth,
+    selectDate,
+    isDateAvailable,
+  } = useArchiveCalendar();
 
   const handleBack = useCallback(() => {
     router.back();
@@ -55,24 +54,31 @@ function ArchiveScreenComponent() {
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
-        <ArchiveSummaryCard puzzleCount={dateKeys.length} />
+        <View style={styles.panel}>
+          <ArchiveCalendar
+            visibleMonth={visibleMonth}
+            weeks={weeks}
+            todayKey={todayKey}
+            selectedDateKey={selectedDateKey}
+            statuses={statuses}
+            loading={loading}
+            canGoPrevious={canGoPrevious}
+            canGoNext={canGoNext}
+            isDateAvailable={isDateAvailable}
+            onPreviousMonth={goToPreviousMonth}
+            onNextMonth={goToNextMonth}
+            onSelectDate={selectDate}
+          />
 
-        <Text
-          style={[
-            styles.sectionTitle,
-            {
-              fontSize: TYPOGRAPHY.sectionTitle.fontSize * scale,
-            },
-          ]}
-        >
-          All Puzzles
-        </Text>
+          <View style={styles.divider} />
 
-        <ArchivePuzzleList
-          dateKeys={dateKeys}
-          displayDates={displayDates}
-          onPressPuzzle={openPuzzle}
-        />
+          <ArchivePuzzleDetailsCard
+            dateKey={selectedDateKey}
+            status={selectedStatus}
+            monthHasPuzzles={monthHasPuzzles}
+            onAction={openPuzzle}
+          />
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
@@ -86,14 +92,20 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   content: {
-    gap: SPACING.sm,
     paddingBottom: SPACING.lg,
     paddingHorizontal: SCREEN_HORIZONTAL_PADDING,
   },
-  sectionTitle: {
-    color: GAME_COLORS.secondaryDark,
-    fontWeight: TYPOGRAPHY.sectionTitle.fontWeight,
-    letterSpacing: TYPOGRAPHY.sectionTitle.letterSpacing,
-    marginTop: SPACING.xs,
+  panel: {
+    backgroundColor: GAME_COLORS.surface,
+    borderColor: GAME_COLORS.border,
+    borderRadius: CONTAINER_RADIUS,
+    borderWidth: 1,
+    overflow: 'hidden',
+    ...CARD_ELEVATION,
+  },
+  divider: {
+    backgroundColor: GAME_COLORS.border,
+    height: 1,
+    marginHorizontal: SPACING.sm,
   },
 });

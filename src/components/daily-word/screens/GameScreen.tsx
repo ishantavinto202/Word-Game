@@ -12,7 +12,6 @@ import {
 } from '../constants/typography';
 import { Header } from '../Header';
 import { GameBoard } from '../components/board/GameBoard';
-import { HintSection } from '../components/hints/HintSection';
 import { GameKeyboard } from '../components/keyboard/GameKeyboard';
 import { VictoryOverlay } from '../components/overlays/VictoryOverlay';
 import { DefeatOverlay } from '../components/overlays/DefeatOverlay';
@@ -38,7 +37,7 @@ function GameScreenComponent() {
   const largeText = useSettingsStore(selectLargeTextMode);
   const scale = largeText ? LARGE_TEXT_SCALE : 1;
 
-  const { onKeyPress, useHint } = useGameActions();
+  const { onKeyPress } = useGameActions();
 
   const gameMode: GameMode =
     params.mode === 'practice' || params.mode === 'archive' ? params.mode : 'daily';
@@ -64,11 +63,6 @@ function GameScreenComponent() {
   const handleBack = useCallback(() => {
     router.back();
   }, [router]);
-
-  const handlePlayPractice = useCallback(() => {
-    clearLastResult();
-    router.replace('/daily-word/play?mode=practice');
-  }, [clearLastResult, router]);
 
   const handleBackHome = useCallback(() => {
     clearLastResult();
@@ -106,8 +100,6 @@ function GameScreenComponent() {
           <GameBoard />
         </View>
 
-        <HintSection onUseHint={useHint} />
-
         {(status === 'won' || status === 'lost') && (
           <Text
             style={[
@@ -127,13 +119,11 @@ function GameScreenComponent() {
       <VictoryOverlay
         visible={status === 'won' && lastResult !== null}
         result={lastResult}
-        onPlayPractice={handlePlayPractice}
         onBackHome={handleBackHome}
       />
       <DefeatOverlay
         visible={status === 'lost' && lastResult !== null}
         result={lastResult}
-        onTryPractice={handlePlayPractice}
         onBackHome={handleBackHome}
       />
     </SafeAreaView>

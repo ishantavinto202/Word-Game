@@ -12,14 +12,12 @@ import { overlayStyles as styles } from './overlayStyles';
 interface VictoryOverlayProps {
   visible: boolean;
   result: CompletedGameResult | null;
-  onPlayPractice: () => void;
   onBackHome: () => void;
 }
 
 function VictoryOverlayComponent({
   visible,
   result,
-  onPlayPractice,
   onBackHome,
 }: VictoryOverlayProps) {
   const largeText = useSettingsStore(selectLargeTextMode);
@@ -51,13 +49,7 @@ function VictoryOverlayComponent({
             </View>
 
             <View style={styles.buttonStack}>
-              <GameButton label="Play Again" onPress={onPlayPractice} scale={scale} />
-              <GameButton
-                label="Home"
-                onPress={onBackHome}
-                variant="secondary"
-                scale={scale}
-              />
+              <GameButton label="Home" onPress={onBackHome} scale={scale} />
             </View>
           </View>
         </ScrollView>

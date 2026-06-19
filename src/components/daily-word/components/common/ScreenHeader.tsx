@@ -52,30 +52,34 @@ function ScreenHeaderComponent({
         },
       ]}
     >
-      <View style={styles.row}>
-        <Pressable
-          onPress={handleBack}
-          hitSlop={8}
-          accessibilityRole="button"
-          accessibilityLabel="Go back"
-          style={({ pressed }) => [styles.backButton, pressed && styles.backButtonPressed]}
-        >
-          <ArrowLeft size={22 * scale} color={GAME_COLORS.secondaryDark} weight="bold" />
-        </Pressable>
-        <Text
-          numberOfLines={1}
-          ellipsizeMode="tail"
-          style={[
-            styles.title,
-            titleSize === 'section' && styles.sectionTitle,
-            {
-              fontSize: titleFontSize,
-            },
-          ]}
-        >
-          {title}
-        </Text>
-        {rightSlot ?? <View style={styles.sideSpacer} />}
+      <View style={styles.headerBar}>
+        <View style={styles.row}>
+          <Pressable
+            onPress={handleBack}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel="Go back"
+            style={({ pressed }) => [styles.backButton, pressed && styles.backButtonPressed]}
+          >
+            <ArrowLeft size={22 * scale} color={GAME_COLORS.secondaryDark} weight="bold" />
+          </Pressable>
+          {rightSlot ?? <View style={styles.sideSpacer} />}
+        </View>
+        <View pointerEvents="none" style={styles.titleOverlay}>
+          <Text
+            numberOfLines={1}
+            ellipsizeMode="tail"
+            style={[
+              styles.title,
+              titleSize === 'section' && styles.sectionTitle,
+              {
+                fontSize: titleFontSize,
+              },
+            ]}
+          >
+            {title}
+          </Text>
+        </View>
       </View>
     </View>
   );
@@ -86,6 +90,10 @@ export const ScreenHeader = memo(ScreenHeaderComponent);
 const styles = StyleSheet.create({
   wrapper: {
     backgroundColor: GAME_COLORS.background,
+  },
+  headerBar: {
+    minHeight: BACK_BUTTON_SIZE,
+    position: 'relative',
   },
   row: {
     alignItems: 'center',
@@ -108,13 +116,18 @@ const styles = StyleSheet.create({
   sideSpacer: {
     width: BACK_BUTTON_SIZE,
   },
+  titleOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: BACK_BUTTON_SIZE + SPACING.xs,
+  },
   title: {
     color: GAME_COLORS.secondaryDark,
-    flex: 1,
     fontWeight: '700',
     letterSpacing: -0.4,
-    marginHorizontal: SPACING.xs,
     textAlign: 'center',
+    width: '100%',
   },
   sectionTitle: {
     fontWeight: TYPOGRAPHY.sectionTitle.fontWeight,

@@ -6,21 +6,7 @@ export type GameMode = 'daily' | 'practice' | 'archive';
 
 export type GameStatus = 'playing' | 'won' | 'lost' | 'paused';
 
-export type HintType = 'category' | 'firstLetter' | 'vowel';
-
-export type HintCategory = 'Animal' | 'Country' | 'Food' | 'Object' | 'Profession';
-
-export interface HintUsage {
-  category: boolean;
-  firstLetter: boolean;
-  vowel: boolean;
-}
-
-export interface HintReveals {
-  category?: HintCategory;
-  firstLetter?: string;
-  vowel?: string;
-}
+export type ArchivePuzzleStatus = 'not_started' | 'in_progress' | 'won' | 'lost';
 
 export interface TileData {
   letter: string;
@@ -37,8 +23,6 @@ export interface GameSession {
   currentCol: number;
   guesses: string[];
   keyboardState: Record<string, KeyState>;
-  hintsUsed: HintUsage;
-  hintsRevealed: HintReveals;
   status: GameStatus;
   score: number;
   startedAt: number;

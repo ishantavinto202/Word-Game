@@ -1,13 +1,10 @@
-import wordCategories from '../data/wordCategories.json';
 import { dictionaryService } from './dictionaryService';
 import { hashString } from '../utils/hash';
 import { formatDisplayDate, getTodayKey, parseDateKey } from '../utils/dateUtils';
-import type { GameMode, HintCategory, PuzzleMetadata } from '../types';
+import type { GameMode, PuzzleMetadata } from '../types';
 import type { IPuzzleProvider } from './interfaces/IPuzzleProvider';
 import { loadJson, saveJson } from './persistenceService';
 import { STORAGE_KEYS } from '../constants/storageKeys';
-
-const CATEGORY_MAP = wordCategories as Record<string, HintCategory>;
 
 class LocalPuzzleProvider implements IPuzzleProvider {
   private getAnswerForKey(puzzleKey: string): string {
@@ -57,20 +54,3 @@ class LocalPuzzleProvider implements IPuzzleProvider {
 }
 
 export const puzzleProvider: IPuzzleProvider = new LocalPuzzleProvider();
-
-export function getWordCategory(word: string): HintCategory {
-  return CATEGORY_MAP[word.toLowerCase()] ?? 'Object';
-}
-
-export function getVowelHint(answer: string): string {
-  const vowels = ['A', 'E', 'I', 'O', 'U'].filter((v) =>
-    answer.toUpperCase().includes(v),
-  );
-  if (vowels.length === 0) {
-    return 'This word contains no vowels.';
-  }
-  if (vowels.length === 1) {
-    return `This word contains the vowel ${vowels[0]}.`;
-  }
-  return `This word contains vowels: ${vowels.join(', ')}.`;
-}

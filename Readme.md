@@ -41,19 +41,10 @@ Players guess a hidden 5-letter word in up to 6 attempts. Tile feedback follows 
 | **Practice** | Random puzzles, unlimited sessions, restart anytime. Does not affect streaks. |
 | **Archive** | Replay past daily puzzles (last 30 days). Progress stored separately per date. |
 
-### Hints
-
-- **Category** — Animal, Country, Food, Object, or Profession
-- **First Letter** — Reveals the starting letter
-- **Vowel** — Lists vowels in the answer
-
-Each hint can be used once per puzzle (−25 score penalty). Hints use secondary text styling (`#878787`).
-
 ### Scoring
 
 - Base: 100 points
 - Attempt bonus: 1→+100, 2→+80, 3→+60, 4→+40, 5→+20, 6→+10
-- Hint penalty: −25 per hint used
 - Minimum score: 0
 
 ### Statistics (local)
@@ -74,14 +65,13 @@ src/components/daily-word/
 │   ├── animations/        # Shake, confetti
 │   ├── board/             # GameBoard, GameRow, GameTile
 │   ├── common/            # ModeButton, StatCard, CountdownDisplay
-│   ├── archive/             # ArchiveHeader, ArchiveSummaryCard, ArchivePuzzleList
+│   ├── archive/             # ArchiveHeader, ArchiveCalendar, ArchiveCalendarDay, ArchivePuzzleDetailsCard
 │   ├── home/              # HomeHeader, TodaysPuzzleCard, ActionCard, NextPuzzleCountdown
-│   ├── hints/             # HintSection
 │   ├── keyboard/          # GameKeyboard, KeyboardKey
 │   ├── statistics/        # StreakHeroCard, GuessDistributionChart, PlayHistoryTimeline
 │   └── overlays/          # Pause, Victory, Defeat
 ├── constants/             # Colors, config, keyboard layout, storage keys, typography
-├── data/                  # guessDictionary.json, answerList.json, wordCategories.json
+├── data/                  # guessDictionary.json, answerList.json
 ├── hooks/                 # useGameActions, useGameTimer, useHydration
 ├── screens/               # Home, Game, Statistics, Settings, Archive
 ├── services/
@@ -106,7 +96,7 @@ src/components/daily-word/
 | `/daily-word/play?mode=archive&date=YYYY-MM-DD` | Archive game |
 | `/daily-word/statistics` | Statistics |
 | `/daily-word/settings` | Settings |
-| `/daily-word/archive` | Archive date picker |
+| `/daily-word/archive` | Archive calendar browser |
 
 ---
 
@@ -116,7 +106,7 @@ src/components/daily-word/
 |-------|-----|-------|
 | Primary | `#3F1CEC` | Correct tiles, buttons, highlights |
 | Secondary Dark | `#282828` | Panels, keyboard base, headers |
-| Secondary Light | `#878787` | Hints, disabled keys, secondary text |
+| Secondary Light | `#878787` | Disabled keys, secondary text |
 | Correct | `#3F1CEC` | Correct letters, primary actions |
 | Misplaced | `#E9B949` | Misplaced letters |
 | Incorrect | `#B8B8B8` | Incorrect letters |
@@ -163,7 +153,7 @@ The home screen uses a modular layout in `components/home/` with a shared typogr
 | Component | Responsibility |
 |-----------|----------------|
 | `HomeHeader` | Single page title, subtitle, Stats/Settings actions |
-| `TodaysPuzzleCard` | Daily status, streak/wins, CTA button |
+| `TodaysPuzzleCard` | Daily status, streak/longest streak/wins stats, CTA button |
 | `NextPuzzleCountdown` | Isolated countdown timer (only this subtree rerenders on tick) |
 | `ActionCard` | Full-width Practice and Archive primary buttons |
 
@@ -171,13 +161,16 @@ The home screen uses a modular layout in `components/home/` with a shared typogr
 
 ## Archive Screen
 
-Modular layout in `components/archive/` matching Home and Statistics styling.
+Calendar-based puzzle browser in a unified panel matching Settings and Statistics styling.
 
 | Component | Responsibility |
 |-----------|----------------|
 | `ArchiveHeader` | Shared `ScreenHeader` with back navigation |
-| `ArchiveSummaryCard` | Hero card with title, description, and available puzzle count |
-| `ArchivePuzzleList` | Elevated white list card with tappable puzzle rows |
+| `ArchiveCalendar` | Month navigation and Monday-first calendar grid |
+| `ArchiveCalendarDay` | Circular day cells with status indicators |
+| `ArchivePuzzleDetailsCard` | Embedded details footer with icon, status copy, and action |
+
+Archive logic, navigation, persistence, and replay behavior are unchanged — only the UI/UX was redesigned.
 
 Typography scale:
 
@@ -280,6 +273,23 @@ rm -rf node_modules package-lock.json && npm install
 ---
 
 ## Changelog
+
+### 2026-06-19 — Archive calendar polish
+
+- Unified calendar and details into a single cohesive panel instead of stacked cards.
+- Replaced floating day numbers with circular date buttons and Settings-style month navigation.
+- Removed the summary row; enriched the details footer with status icons and descriptive copy.
+
+### 2026-06-19 — Archive calendar redesign
+
+- Replaced the vertical puzzle button list with a month calendar, compact summary row, and puzzle details card.
+- Added status indicators for won, lost, in progress, today, and selected dates.
+- Play / Resume / Replay actions now appear after selecting a date; navigation and persistence unchanged.
+
+### 2026-06-19 — Remove hint system
+
+- Removed the hint UI, store actions, scoring penalties, and `wordCategories.json` data.
+- Gameplay screen now flows directly from the board to the keyboard.
 
 ### 2026-06-19 — Daily Word UI consistency pass
 

@@ -1,23 +1,12 @@
 import {
   BASE_SCORE,
   ATTEMPT_BONUSES,
-  HINT_PENALTY,
   MIN_SCORE,
 } from '../constants/config';
-import type { HintUsage } from '../types';
 
-export function countHintsUsed(hintsUsed: HintUsage): number {
-  let count = 0;
-  if (hintsUsed.category) count += 1;
-  if (hintsUsed.firstLetter) count += 1;
-  if (hintsUsed.vowel) count += 1;
-  return count;
-}
-
-export function calculateScore(attempts: number, hintsUsed: HintUsage): number {
+export function calculateScore(attempts: number): number {
   const attemptBonus = ATTEMPT_BONUSES[attempts] ?? 0;
-  const hintPenalty = countHintsUsed(hintsUsed) * HINT_PENALTY;
-  return Math.max(MIN_SCORE, BASE_SCORE + attemptBonus - hintPenalty);
+  return Math.max(MIN_SCORE, BASE_SCORE + attemptBonus);
 }
 
 export function calculateWinPercentage(gamesWon: number, gamesPlayed: number): number {

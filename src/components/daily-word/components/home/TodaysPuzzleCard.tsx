@@ -1,4 +1,4 @@
-import { Fire, Play, Trophy } from 'phosphor-react-native';
+import { Check, Fire, Play, Trophy } from 'phosphor-react-native';
 import React, { memo, useCallback, useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { GAME_COLORS } from '../../constants/colors';
@@ -21,14 +21,16 @@ interface TodaysPuzzleCardProps {
   dailyCompleted: boolean;
   dailyInProgress: boolean;
   currentStreak: number;
+  bestStreak: number;
   gamesWon: number;
+  gamesPlayed: number;
   onPressDaily: () => void;
 }
 
 interface StatChipProps {
   icon: React.ReactNode;
   label: string;
-  value: number;
+  value: string;
   scale: number;
 }
 
@@ -68,7 +70,9 @@ function TodaysPuzzleCardComponent({
   dailyCompleted,
   dailyInProgress,
   currentStreak,
+  bestStreak,
   gamesWon,
+  gamesPlayed,
   onPressDaily,
 }: TodaysPuzzleCardProps) {
   const largeText = useSettingsStore(selectLargeTextMode);
@@ -95,6 +99,11 @@ function TodaysPuzzleCardComponent({
   }, [dailyCompleted, dailyInProgress]);
 
   const iconSize = 18 * scale;
+
+  const winsDisplay = useMemo(
+    () => `${gamesWon} / ${gamesPlayed}`,
+    [gamesWon, gamesPlayed],
+  );
 
   return (
     <View style={styles.card}>
@@ -124,13 +133,19 @@ function TodaysPuzzleCardComponent({
         <StatChip
           icon={<Fire size={iconSize} color={GAME_COLORS.primary} weight="fill" />}
           label="Streak"
-          value={currentStreak}
+          value={String(currentStreak)}
           scale={scale}
         />
         <StatChip
           icon={<Trophy size={iconSize} color={GAME_COLORS.primary} weight="fill" />}
+          label="Longest Streak"
+          value={String(bestStreak)}
+          scale={scale}
+        />
+        <StatChip
+          icon={<Check size={iconSize} color={GAME_COLORS.primary} weight="bold" />}
           label="Wins"
-          value={gamesWon}
+          value={winsDisplay}
           scale={scale}
         />
       </View>

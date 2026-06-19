@@ -89,7 +89,9 @@ function HomeScreenComponent() {
           dailyCompleted={dailyCompleted}
           dailyInProgress={dailyInProgress}
           currentStreak={statistics.currentStreak}
+          bestStreak={statistics.bestStreak}
           gamesWon={statistics.gamesWon}
+          gamesPlayed={statistics.gamesPlayed}
           onPressDaily={goToDaily}
         />
 
