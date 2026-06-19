@@ -1,21 +1,29 @@
-import { Check, Fire, Play, Trophy } from 'phosphor-react-native';
+import {
+  Check,
+  CheckCircle,
+  Clock,
+  Fire,
+  Play,
+  PuzzlePiece,
+  Trophy,
+} from 'phosphor-react-native';
 import React, { memo, useCallback, useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { GAME_COLORS } from '../../constants/colors';
 import { LARGE_TEXT_SCALE } from '../../constants/config';
 import {
-    BACK_BUTTON_SIZE,
-    BUTTON_RADIUS,
-    CARD_ELEVATION,
-    CARD_RADIUS,
-    CHIP_RADIUS,
-    HERO_CARD_PADDING,
-    PRIMARY_BUTTON_HEIGHT,
-    SPACING,
-    TYPOGRAPHY,
+  BUTTON_RADIUS,
+  CARD_ELEVATION,
+  CARD_RADIUS,
+  CHIP_RADIUS,
+  PRIMARY_BUTTON_HEIGHT,
+  SPACING,
+  TYPOGRAPHY,
 } from '../../constants/typography';
 import { selectLargeTextMode, useSettingsStore } from '../../stores/settingsStore';
 import { NextPuzzleCountdown } from './NextPuzzleCountdown';
+
+type DailyStatus = 'completed' | 'in_progress' | 'ready';
 
 interface TodaysPuzzleCardProps {
   dailyCompleted: boolean;
@@ -27,36 +35,46 @@ interface TodaysPuzzleCardProps {
   onPressDaily: () => void;
 }
 
-interface StatChipProps {
+interface AchievementStatProps {
   icon: React.ReactNode;
   label: string;
   value: string;
   scale: number;
+  highlight?: boolean;
 }
 
-function StatChipComponent({ icon, label, value, scale }: StatChipProps) {
+function AchievementStatComponent({
+  icon,
+  label,
+  value,
+  scale,
+  highlight = false,
+}: AchievementStatProps) {
   return (
-    <View style={styles.statChip}>
-      <View style={styles.statChipHeader}>
+    <View style={[styles.statCard, highlight && styles.statCardHighlight]}>
+      <View style={[styles.statIconBadge, highlight && styles.statIconBadgeHighlight]}>
         {icon}
-        <Text
-          style={[
-            styles.statChipValue,
-            {
-              fontSize: TYPOGRAPHY.sectionTitle.fontSize * scale,
-            },
-          ]}
-        >
-          {value}
-        </Text>
       </View>
       <Text
         style={[
-          styles.statChipLabel,
+          styles.statValue,
           {
-            fontSize: TYPOGRAPHY.caption.fontSize * scale,
+            fontSize: TYPOGRAPHY.sectionTitle.fontSize * scale * 1.05,
+          },
+          highlight && styles.statValueHighlight,
+        ]}
+        numberOfLines={1}
+      >
+        {value}
+      </Text>
+      <Text
+        style={[
+          styles.statLabel,
+          {
+            fontSize: TYPOGRAPHY.caption.fontSize * scale * 0.82,
           },
         ]}
+        numberOfLines={1}
       >
         {label}
       </Text>
@@ -64,7 +82,58 @@ function StatChipComponent({ icon, label, value, scale }: StatChipProps) {
   );
 }
 
-const StatChip = memo(StatChipComponent);
+const AchievementStat = memo(AchievementStatComponent);
+
+interface StatusBadgeProps {
+  status: DailyStatus;
+  scale: number;
+}
+
+function StatusBadgeComponent({ status, scale }: StatusBadgeProps) {
+  const config = useMemo(() => {
+    switch (status) {
+      case 'completed':
+        return {
+          label: 'Completed Today',
+          color: GAME_COLORS.primary,
+          Icon: CheckCircle,
+        };
+      case 'in_progress':
+        return {
+          label: 'In Progress',
+          color: GAME_COLORS.misplaced,
+          Icon: Clock,
+        };
+      default:
+        return {
+          label: 'Ready to Play',
+          color: GAME_COLORS.primary,
+          Icon: PuzzlePiece,
+        };
+    }
+  }, [status]);
+
+  const Icon = config.Icon;
+
+  return (
+    <View style={[styles.statusBadge, { borderColor: `${config.color}55` }]}>
+      <Icon size={14 * scale} color={config.color} weight="fill" />
+      <Text
+        style={[
+          styles.statusBadgeText,
+          {
+            color: config.color,
+            fontSize: TYPOGRAPHY.caption.fontSize * scale * 0.85,
+          },
+        ]}
+      >
+        {config.label}
+      </Text>
+    </View>
+  );
+}
+
+const StatusBadge = memo(StatusBadgeComponent);
 
 function TodaysPuzzleCardComponent({
   dailyCompleted,
@@ -82,14 +151,20 @@ function TodaysPuzzleCardComponent({
     onPressDaily();
   }, [onPressDaily]);
 
+  const dailyStatus: DailyStatus = useMemo(() => {
+    if (dailyCompleted) return 'completed';
+    if (dailyInProgress) return 'in_progress';
+    return 'ready';
+  }, [dailyCompleted, dailyInProgress]);
+
   const description = useMemo(() => {
     if (dailyCompleted) {
-      return 'You solved today\u2019s puzzle. Nice work!';
+      return 'You conquered today\u2019s puzzle. Come back tomorrow for a new challenge!';
     }
     if (dailyInProgress) {
-      return 'Pick up where you left off.';
+      return 'Your game is waiting. Finish today\u2019s word to keep your streak alive.';
     }
-    return 'Solve today\u2019s word in 6 tries.';
+    return 'One puzzle. Six guesses. Can you solve today\u2019s word?';
   }, [dailyCompleted, dailyInProgress]);
 
   const buttonLabel = useMemo(() => {
@@ -98,25 +173,37 @@ function TodaysPuzzleCardComponent({
     return 'Play Daily Puzzle';
   }, [dailyCompleted, dailyInProgress]);
 
-  const iconSize = 18 * scale;
+  const iconSize = 20 * scale;
 
   const winsDisplay = useMemo(
     () => `${gamesWon} / ${gamesPlayed}`,
     [gamesWon, gamesPlayed],
   );
 
+  const streakHighlight = currentStreak > 0;
+
   return (
     <View style={styles.card}>
-      <Text
-        style={[
-          styles.title,
-          {
-            fontSize: TYPOGRAPHY.sectionTitle.fontSize * scale,
-          },
-        ]}
-      >
-        Today&apos;s Puzzle
-      </Text>
+      <View style={styles.heroHeader}>
+        <View style={styles.heroTitleRow}>
+          <View style={styles.heroIconBadge}>
+            <PuzzlePiece size={22 * scale} color={GAME_COLORS.primary} weight="fill" />
+          </View>
+          <View style={styles.heroCopy}>
+            <Text
+              style={[
+                styles.heroEyebrow,
+                {
+                  fontSize: TYPOGRAPHY.caption.fontSize * scale,
+                },
+              ]}
+            >
+              Today&apos;s Puzzle
+            </Text>
+            <StatusBadge status={dailyStatus} scale={scale} />
+          </View>
+        </View>
+      </View>
 
       <Text
         style={[
@@ -130,23 +217,26 @@ function TodaysPuzzleCardComponent({
       </Text>
 
       <View style={styles.statsRow}>
-        <StatChip
+        <AchievementStat
           icon={<Fire size={iconSize} color={GAME_COLORS.primary} weight="fill" />}
           label="Streak"
           value={String(currentStreak)}
           scale={scale}
+          highlight={streakHighlight}
         />
-        <StatChip
+        <AchievementStat
           icon={<Trophy size={iconSize} color={GAME_COLORS.primary} weight="fill" />}
           label="Longest Streak"
           value={String(bestStreak)}
           scale={scale}
+          highlight={bestStreak > 0}
         />
-        <StatChip
+        <AchievementStat
           icon={<Check size={iconSize} color={GAME_COLORS.primary} weight="bold" />}
           label="Wins"
           value={winsDisplay}
           scale={scale}
+          highlight={gamesWon > 0}
         />
       </View>
 
@@ -196,48 +286,111 @@ export const TodaysPuzzleCard = memo(TodaysPuzzleCardComponent);
 const styles = StyleSheet.create({
   card: {
     backgroundColor: GAME_COLORS.white,
+    borderColor: GAME_COLORS.border,
     borderRadius: CARD_RADIUS,
-    padding: HERO_CARD_PADDING,
+    borderWidth: 1,
+    overflow: 'hidden',
+    paddingBottom: SPACING.sm,
+    paddingHorizontal: SPACING.sm,
+    paddingTop: SPACING.sm,
     ...CARD_ELEVATION,
   },
-  title: {
+  heroHeader: {
+    marginBottom: SPACING.xs,
+  },
+  heroTitleRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: SPACING.sm,
+  },
+  heroIconBadge: {
+    alignItems: 'center',
+    backgroundColor: `${GAME_COLORS.primary}14`,
+    borderRadius: 16,
+    height: 52,
+    justifyContent: 'center',
+    width: 52,
+  },
+  heroCopy: {
+    flex: 1,
+    gap: 6,
+    minWidth: 0,
+  },
+  heroEyebrow: {
     color: GAME_COLORS.secondaryDark,
-    fontWeight: TYPOGRAPHY.sectionTitle.fontWeight,
-    letterSpacing: TYPOGRAPHY.sectionTitle.letterSpacing,
+    fontWeight: '800',
+    letterSpacing: -0.2,
+  },
+  statusBadge: {
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    backgroundColor: GAME_COLORS.surface,
+    borderRadius: CHIP_RADIUS,
+    borderWidth: 1,
+    flexDirection: 'row',
+    gap: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+  },
+  statusBadgeText: {
+    fontWeight: '800',
+    letterSpacing: 0.2,
   },
   description: {
     color: GAME_COLORS.secondaryLight,
     fontWeight: TYPOGRAPHY.body.fontWeight,
     lineHeight: 22,
-    marginTop: SPACING.xs,
+    marginBottom: SPACING.sm,
   },
   statsRow: {
     flexDirection: 'row',
     gap: SPACING.xs,
     marginBottom: SPACING.sm,
-    marginTop: SPACING.sm,
   },
-  statChip: {
-    backgroundColor: GAME_COLORS.surface,
-    borderRadius: CHIP_RADIUS,
-    flex: 1,
-    minHeight: BACK_BUTTON_SIZE,
-    paddingHorizontal: SPACING.sm,
-    paddingVertical: SPACING.xs,
-  },
-  statChipHeader: {
+  statCard: {
     alignItems: 'center',
-    flexDirection: 'row',
-    gap: 6,
+    backgroundColor: GAME_COLORS.surface,
+    borderColor: GAME_COLORS.border,
+    borderRadius: CHIP_RADIUS,
+    borderWidth: 1,
+    flex: 1,
+    gap: 4,
+    minWidth: 0,
+    paddingBottom: SPACING.xs,
+    paddingHorizontal: 6,
+    paddingTop: SPACING.xs,
   },
-  statChipValue: {
+  statCardHighlight: {
+    backgroundColor: `${GAME_COLORS.primary}0A`,
+    borderColor: `${GAME_COLORS.primary}33`,
+  },
+  statIconBadge: {
+    alignItems: 'center',
+    backgroundColor: GAME_COLORS.white,
+    borderRadius: 14,
+    height: 32,
+    justifyContent: 'center',
+    width: 32,
+  },
+  statIconBadgeHighlight: {
+    backgroundColor: `${GAME_COLORS.primary}18`,
+  },
+  statValue: {
     color: GAME_COLORS.secondaryDark,
-    fontWeight: '800',
+    fontVariant: ['tabular-nums'],
+    fontWeight: '900',
+    letterSpacing: -0.3,
+    textAlign: 'center',
   },
-  statChipLabel: {
+  statValueHighlight: {
+    color: GAME_COLORS.primary,
+  },
+  statLabel: {
     color: GAME_COLORS.secondaryLight,
-    fontWeight: TYPOGRAPHY.caption.fontWeight,
-    marginTop: 4,
+    fontWeight: '700',
+    letterSpacing: 0.3,
+    textAlign: 'center',
+    textTransform: 'uppercase',
   },
   primaryButton: {
     width: '100%',
@@ -259,7 +412,8 @@ const styles = StyleSheet.create({
   },
   primaryButtonText: {
     color: GAME_COLORS.white,
-    fontWeight: '700',
+    fontWeight: '800',
+    letterSpacing: 0.2,
   },
   primaryButtonTextDisabled: {
     color: GAME_COLORS.secondaryLight,

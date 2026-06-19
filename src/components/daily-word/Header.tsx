@@ -60,12 +60,14 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     height: BACK_BUTTON_SIZE,
     justifyContent: 'center',
-    minWidth: BACK_BUTTON_SIZE,
-    paddingHorizontal: 12,
+    width: 92,
   },
   timerText: {
     color: GAME_COLORS.secondaryDark,
+    fontVariant: ['tabular-nums'],
     fontWeight: '700',
     letterSpacing: 0.2,
+    textAlign: 'center',
+    width: '100%',
   },
 });

@@ -1,8 +1,9 @@
+import { Clock, Timer } from 'phosphor-react-native';
 import React, { memo, useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { GAME_COLORS } from '../../constants/colors';
 import { LARGE_TEXT_SCALE } from '../../constants/config';
-import { SPACING, TYPOGRAPHY } from '../../constants/typography';
+import { CHIP_RADIUS, SPACING, TYPOGRAPHY } from '../../constants/typography';
 import { formatCountdown, getMsUntilNextPuzzle } from '../../utils/dateUtils';
 import { useSettingsStore, selectLargeTextMode } from '../../stores/settingsStore';
 
@@ -21,26 +22,44 @@ function NextPuzzleCountdownComponent() {
 
   return (
     <View style={styles.container}>
-      <Text
-        style={[
-          styles.label,
-          {
-            fontSize: TYPOGRAPHY.caption.fontSize * scale,
-          },
-        ]}
-      >
-        Next puzzle in
-      </Text>
-      <Text
-        style={[
-          styles.timer,
-          {
-            fontSize: TYPOGRAPHY.sectionTitle.fontSize * scale,
-          },
-        ]}
-      >
-        {formatCountdown(remaining)}
-      </Text>
+      <View style={styles.iconBadge}>
+        <Timer size={18 * scale} color={GAME_COLORS.primary} weight="fill" />
+      </View>
+      <View style={styles.copy}>
+        <Text
+          style={[
+            styles.eyebrow,
+            {
+              fontSize: TYPOGRAPHY.caption.fontSize * scale * 0.85,
+            },
+          ]}
+        >
+          Next Daily Puzzle
+        </Text>
+        <Text
+          style={[
+            styles.timer,
+            {
+              fontSize: TYPOGRAPHY.pageTitle.fontSize * scale * 0.72,
+            },
+          ]}
+        >
+          {formatCountdown(remaining)}
+        </Text>
+        <View style={styles.liveRow}>
+          <Clock size={12 * scale} color={GAME_COLORS.secondaryLight} weight="fill" />
+          <Text
+            style={[
+              styles.liveLabel,
+              {
+                fontSize: TYPOGRAPHY.caption.fontSize * scale * 0.85,
+              },
+            ]}
+          >
+            Unlocks at midnight
+          </Text>
+        </View>
+      </View>
     </View>
   );
 }
@@ -49,19 +68,50 @@ export const NextPuzzleCountdown = memo(NextPuzzleCountdownComponent);
 
 const styles = StyleSheet.create({
   container: {
-    marginTop: SPACING.xs,
+    alignItems: 'center',
+    backgroundColor: GAME_COLORS.surface,
+    borderColor: GAME_COLORS.primary,
+    borderRadius: CHIP_RADIUS,
+    borderWidth: 1.5,
+    flexDirection: 'row',
+    gap: SPACING.sm,
+    marginTop: SPACING.sm,
+    paddingHorizontal: SPACING.sm,
+    paddingVertical: SPACING.sm,
   },
-  label: {
-    color: GAME_COLORS.secondaryLight,
-    fontWeight: TYPOGRAPHY.caption.fontWeight,
-    textAlign: 'center',
+  iconBadge: {
+    alignItems: 'center',
+    backgroundColor: GAME_COLORS.white,
+    borderRadius: 14,
+    height: 44,
+    justifyContent: 'center',
+    width: 44,
+  },
+  copy: {
+    flex: 1,
+    minWidth: 0,
+  },
+  eyebrow: {
+    color: GAME_COLORS.primary,
+    fontWeight: '800',
+    letterSpacing: 0.8,
+    textTransform: 'uppercase',
   },
   timer: {
-    color: GAME_COLORS.primary,
+    color: GAME_COLORS.secondaryDark,
     fontVariant: ['tabular-nums'],
-    fontWeight: '800',
-    letterSpacing: -0.3,
+    fontWeight: '900',
+    letterSpacing: -0.5,
+    marginTop: 2,
+  },
+  liveRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 4,
     marginTop: 4,
-    textAlign: 'center',
+  },
+  liveLabel: {
+    color: GAME_COLORS.secondaryLight,
+    fontWeight: TYPOGRAPHY.caption.fontWeight,
   },
 });

@@ -11,6 +11,7 @@ export const GAME_COLORS = {
   secondaryLight: '#878787',
   correct: LETTER_STATE_COLORS.correct,
   misplaced: LETTER_STATE_COLORS.misplaced,
+  completed: '#34A853',
   incorrect: LETTER_STATE_COLORS.incorrect,
   background: '#FFFFFF',
   surface: '#F7F7FA',

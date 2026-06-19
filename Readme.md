@@ -152,10 +152,10 @@ The home screen uses a modular layout in `components/home/` with a shared typogr
 
 | Component | Responsibility |
 |-----------|----------------|
-| `HomeHeader` | Single page title, subtitle, Stats/Settings actions |
-| `TodaysPuzzleCard` | Daily status, streak/longest streak/wins stats, CTA button |
-| `NextPuzzleCountdown` | Isolated countdown timer (only this subtree rerenders on tick) |
-| `ActionCard` | Full-width Practice and Archive primary buttons |
+| `HomeHeader` | Game-branded title, subtitle, Stats/Settings icon buttons |
+| `TodaysPuzzleCard` | Hero daily card with status badge, achievement stats, CTA, countdown |
+| `NextPuzzleCountdown` | Premium next-puzzle event timer (isolated rerenders on tick) |
+| `ActionCard` | Large game mode cards for Practice and Archive |
 
 ---
 
@@ -273,6 +273,12 @@ rm -rf node_modules package-lock.json && npm install
 ---
 
 ## Changelog
+
+### 2026-06-19 — Home screen game dashboard redesign
+
+- Rebuilt Today's Puzzle as a hero card with status badges, achievement stat cards, and premium countdown.
+- Redesigned Practice and Archive as large interactive game mode cards.
+- Enhanced header branding and visual hierarchy for a mobile game feel.
 
 ### 2026-06-19 — Archive calendar polish
 

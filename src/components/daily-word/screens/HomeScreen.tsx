@@ -1,23 +1,27 @@
 import { useRouter } from 'expo-router';
 import { CalendarBlank, DiceFive } from 'phosphor-react-native';
 import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { ActionCard } from '../components/home/ActionCard';
 import { HomeHeader } from '../components/home/HomeHeader';
 import { TodaysPuzzleCard } from '../components/home/TodaysPuzzleCard';
 import { GAME_COLORS } from '../constants/colors';
+import { LARGE_TEXT_SCALE } from '../constants/config';
 import { STORAGE_KEYS } from '../constants/storageKeys';
-import { SCREEN_HORIZONTAL_PADDING, SPACING } from '../constants/typography';
+import { SCREEN_HORIZONTAL_PADDING, SPACING, TYPOGRAPHY } from '../constants/typography';
 import { useDailyWordHydration } from '../hooks/useHydration';
 import { loadGameSession } from '../services/persistenceService';
 import { puzzleProvider } from '../services/puzzleService';
 import { selectStatistics, useStatisticsStore } from '../stores/statisticsStore';
+import { selectLargeTextMode, useSettingsStore } from '../stores/settingsStore';
 import { getTodayKey } from '../utils/dateUtils';
 
 function HomeScreenComponent() {
   const router = useRouter();
   const hydrated = useDailyWordHydration();
   const statistics = useStatisticsStore(selectStatistics);
+  const largeText = useSettingsStore(selectLargeTextMode);
+  const scale = largeText ? LARGE_TEXT_SCALE : 1;
   const [dailyCompleted, setDailyCompleted] = useState(false);
   const [dailyInProgress, setDailyInProgress] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -75,10 +79,7 @@ function HomeScreenComponent() {
 
   return (
     <View style={styles.screen}>
-      <ScrollView
-        contentContainerStyle={styles.container}
-        showsVerticalScrollIndicator={false}
-      >
+      <View style={styles.container}>
         <HomeHeader
           subtitle={subtitle}
           onStatistics={goToStatistics}
@@ -95,21 +96,35 @@ function HomeScreenComponent() {
           onPressDaily={goToDaily}
         />
 
-        <View style={styles.actionRow}>
-          <ActionCard
-            title="Practice"
-            subtitle="Random games"
-            icon={DiceFive}
-            onPress={goToPractice}
-          />
-          <ActionCard
-            title="Archive"
-            subtitle="Past puzzles"
-            icon={CalendarBlank}
-            onPress={goToArchive}
-          />
+        <View style={styles.modesSection}>
+          <Text
+            style={[
+              styles.sectionLabel,
+              {
+                fontSize: TYPOGRAPHY.caption.fontSize * scale,
+              },
+            ]}
+          >
+            Game Modes
+          </Text>
+          <View style={styles.actionRow}>
+            <ActionCard
+              title="Practice Mode"
+              subtitle=""
+              icon={DiceFive}
+              onPress={goToPractice}
+              variant="button"
+            />
+            <ActionCard
+              title="Archive Mode"
+              subtitle=""
+              icon={CalendarBlank}
+              onPress={goToArchive}
+              variant="button"
+            />
+          </View>
         </View>
-      </ScrollView>
+      </View>
     </View>
   );
 }
@@ -128,15 +143,23 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   container: {
-    gap: SPACING.md,
-    paddingBottom: SPACING.lg,
+    flex: 1,
+    paddingBottom: SPACING.sm,
     paddingHorizontal: SCREEN_HORIZONTAL_PADDING,
-    paddingTop: SPACING.xs,
+  },
+  modesSection: {
+    gap: SPACING.xs,
+    marginTop: SPACING.md,
+  },
+  sectionLabel: {
+    color: GAME_COLORS.secondaryLight,
+    fontWeight: '800',
+    letterSpacing: 0.8,
+    textTransform: 'uppercase',
   },
   actionRow: {
     alignSelf: 'stretch',
-    flexDirection: 'column',
-    gap: SPACING.sm,
+    gap: SPACING.xs,
     width: '100%',
   },
 });

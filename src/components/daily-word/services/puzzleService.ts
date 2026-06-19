@@ -1,6 +1,6 @@
 import { dictionaryService } from './dictionaryService';
 import { hashString } from '../utils/hash';
-import { formatDisplayDate, getTodayKey, parseDateKey } from '../utils/dateUtils';
+import { formatHeaderDate, getTodayKey, parseDateKey } from '../utils/dateUtils';
 import type { GameMode, PuzzleMetadata } from '../types';
 import type { IPuzzleProvider } from './interfaces/IPuzzleProvider';
 import { loadJson, saveJson } from './persistenceService';
@@ -22,7 +22,7 @@ class LocalPuzzleProvider implements IPuzzleProvider {
       mode === 'practice'
         ? 'Practice Mode'
         : mode === 'archive'
-          ? `Archive · ${formatDisplayDate(puzzleKey)}`
+          ? formatHeaderDate(dateKey ?? getTodayKey())
           : 'Daily Challenge';
 
     return {

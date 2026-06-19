@@ -21,7 +21,7 @@ import { useGameTimer } from '../hooks/useGameTimer';
 import { useDailyWordHydration } from '../hooks/useHydration';
 import { useSettingsStore, selectLargeTextMode } from '../stores/settingsStore';
 import type { GameMode } from '../types';
-import { puzzleProvider } from '../services/puzzleService';
+import { formatHeaderDate } from '../utils/dateUtils';
 
 function GameScreenComponent() {
   const router = useRouter();
@@ -46,7 +46,7 @@ function GameScreenComponent() {
   const title = useMemo(() => {
     if (gameMode === 'practice') return 'Practice Mode';
     if (gameMode === 'archive' && dateKey) {
-      return puzzleProvider.getPuzzle('archive', dateKey).dateLabel;
+      return formatHeaderDate(dateKey);
     }
     return 'Daily Challenge';
   }, [gameMode, dateKey]);

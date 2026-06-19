@@ -32,9 +32,14 @@ export function formatCountdown(ms: number): string {
 }
 
 export function formatSolveTime(ms: number): string {
-  const totalSeconds = Math.floor(ms / 1000);
-  const minutes = Math.floor(totalSeconds / 60);
+  const totalSeconds = Math.max(0, Math.floor(ms / 1000));
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
   const seconds = totalSeconds % 60;
+
+  if (hours > 0) {
+    return `${hours}hr ${minutes}min`;
+  }
   if (minutes > 0) {
     return `${minutes}m ${seconds}s`;
   }
@@ -56,4 +61,8 @@ export function getArchiveDateKeys(startDateKey: string, endDateKey: string): st
 
 export function formatDisplayDate(dateKey: string): string {
   return format(parseDateKey(dateKey), 'MMM d, yyyy');
+}
+
+export function formatHeaderDate(dateKey: string): string {
+  return format(parseDateKey(dateKey), 'dd-MM-yyyy');
 }
