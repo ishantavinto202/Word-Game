@@ -1,0 +1,356 @@
+# Daily Word Challenge
+
+A production-ready Wordle-style mobile word puzzle built with Expo, React Native, Expo Router, NativeWind, and Zustand.
+
+## Requirements
+
+- Node.js (LTS)
+- npm
+- Xcode (iOS) / Android Studio (Android)
+- Expo Go (optional quick testing)
+
+---
+
+## Quick Start
+
+```bash
+npm install
+npm start
+```
+
+Press `i` for iOS simulator or scan the QR code with Expo Go.
+
+For a native build:
+
+```bash
+npx expo prebuild --clean --platform ios
+npx expo run:ios
+```
+
+---
+
+## Game Overview
+
+Players guess a hidden 5-letter word in up to 6 attempts. Tile feedback follows true Wordle duplicate-letter rules. Invalid guesses do not consume attempts.
+
+### Game Modes
+
+| Mode | Description |
+|------|-------------|
+| **Daily** | One puzzle per day, same word for everyone on a given date. Progress persists. Completed puzzles cannot be replayed until the next day. |
+| **Practice** | Random puzzles, unlimited sessions, restart anytime. Does not affect streaks. |
+| **Archive** | Replay past daily puzzles (last 30 days). Progress stored separately per date. |
+
+### Hints
+
+- **Category** — Animal, Country, Food, Object, or Profession
+- **First Letter** — Reveals the starting letter
+- **Vowel** — Lists vowels in the answer
+
+Each hint can be used once per puzzle (−25 score penalty). Hints use secondary text styling (`#878787`).
+
+### Scoring
+
+- Base: 100 points
+- Attempt bonus: 1→+100, 2→+80, 3→+60, 4→+40, 5→+20, 6→+10
+- Hint penalty: −25 per hint used
+- Minimum score: 0
+
+### Statistics (local)
+
+Games Played, Games Won, Win %, Current Streak, Best Streak, Average Attempts, Fastest Solve.
+
+Practice mode does not affect streaks.
+
+---
+
+## Project Structure
+
+```
+src/components/daily-word/
+├── Header.tsx               # Safe-area header with back, title, timer
+├── assets/audio/          # Game sound effects
+├── components/
+│   ├── animations/        # Shake, confetti
+│   ├── board/             # GameBoard, GameRow, GameTile
+│   ├── common/            # ModeButton, StatCard, CountdownDisplay
+│   ├── home/              # HomeHeader, TodaysPuzzleCard, ActionCard, NextPuzzleCountdown
+│   ├── hints/             # HintSection
+│   ├── keyboard/          # GameKeyboard, KeyboardKey
+│   ├── statistics/        # StreakHeroCard, GuessDistributionChart, PlayHistoryTimeline
+│   └── overlays/          # Pause, Victory, Defeat
+├── constants/             # Colors, config, keyboard layout, storage keys, typography
+├── data/                  # guessDictionary.json, answerList.json, wordCategories.json
+├── hooks/                 # useGameActions, useGameTimer, useHydration
+├── screens/               # Home, Game, Statistics, Settings, Archive
+├── services/
+│   ├── interfaces/        # IPuzzleProvider, IDictionaryService, future service stubs
+│   ├── dictionaryService.ts
+│   ├── puzzleService.ts
+│   ├── persistenceService.ts
+│   ├── statisticsService.ts
+│   └── audioService.ts
+├── stores/                # gameStore, settingsStore, statisticsStore
+├── types/
+└── utils/                 # evaluateGuess, scoring, dateUtils, keyboardState, board
+```
+
+### Routes
+
+| Route | Screen |
+|-------|--------|
+| `/` | Home — mode selection |
+| `/daily-word/play?mode=daily` | Daily game |
+| `/daily-word/play?mode=practice` | Practice game |
+| `/daily-word/play?mode=archive&date=YYYY-MM-DD` | Archive game |
+| `/daily-word/statistics` | Statistics |
+| `/daily-word/settings` | Settings |
+| `/daily-word/archive` | Archive date picker |
+
+---
+
+## Color Palette
+
+| Token | Hex | Usage |
+|-------|-----|-------|
+| Primary | `#3F1CEC` | Correct tiles, buttons, highlights |
+| Secondary Dark | `#282828` | Panels, keyboard base, headers |
+| Secondary Light | `#878787` | Hints, disabled keys, secondary text |
+| Correct | `#3F1CEC` | Correct letters, primary actions |
+| Misplaced | `#E9B949` | Misplaced letters |
+| Incorrect | `#B8B8B8` | Incorrect letters |
+| Background | `#FFFFFF` | Screen background |
+
+---
+
+## Settings
+
+- Sound, Music, Haptics toggles
+- Large Text Mode (board, keyboard, overlays, statistics, results)
+- Notifications toggle (prepared for future backend)
+
+All settings persist via AsyncStorage.
+
+---
+
+## Performance
+
+- `React.memo` on board tiles and keyboard keys
+- Zustand selectors per tile/key — no full-board re-renders
+- Timer isolated in `HeaderTimer` inside `Header.tsx` — header shell does not rerender on tick
+- `useGameTimer` updates store without rerendering the screen tree
+- `useCallback` / `useMemo` on handlers and derived values
+- Header uses `useSafeAreaInsets()` for Dynamic Island, notch, and Android status bar spacing
+
+---
+
+## Home Screen
+
+The home screen uses a modular layout in `components/home/` with a shared typography and spacing system in `constants/typography.ts`.
+
+| Component | Responsibility |
+|-----------|----------------|
+| `HomeHeader` | Single page title, subtitle, Stats/Settings actions |
+| `TodaysPuzzleCard` | Daily status, streak/wins, CTA button |
+| `NextPuzzleCountdown` | Isolated countdown timer (only this subtree rerenders on tick) |
+| `ActionCard` | Side-by-side Practice and Archive cards |
+
+Layout:
+
+```text
+[Safe Area + 20px]
+Daily Word                    [Stats] [Settings]
+Keep your streak alive.
+
+[16px]
+
+Today's Puzzle Card
+Practice Card | Archive Card
+```
+
+Typography scale:
+
+| Token | Size | Usage |
+|-------|------|-------|
+| Page Title | 36 | "Daily Word" |
+| Section Title | 18 | Card headings, status |
+| Body | 16 | Subtitle, metrics, buttons |
+| Caption | 13 | Labels, eyebrows |
+
+Card styling: 24px radius, 24px padding, subtle shadow, 8/16/24 spacing system. Primary color (`#3F1CEC`) reserved for active icons, timer, and primary actions.
+
+Performance:
+
+- `NextPuzzleCountdown` is memoized and self-contained — timer ticks do not rerender header, hero card, or action cards
+- All home subcomponents use `React.memo` with stable callback props from `HomeScreen`
+- Tab navigator header hidden to eliminate duplicate "Daily Word" title
+
+---
+
+## Header & Safe Area
+
+The game header lives in `src/components/daily-word/Header.tsx` and is kept outside `GameScreen` layout logic.
+
+| Element | Behavior |
+|---------|----------|
+| **Back button** | Left-aligned, vertically centered with title |
+| **Title** | Centered in a three-column row (equal-width side slots keep title centered) |
+| **Timer** | Right-aligned in the header row, baseline-aligned with title |
+| **Pause button** | Removed — no pause UI entry point |
+
+Safe area handling:
+
+- `useSafeAreaInsets()` applies `insets.top + 16px` so content sits below the status bar / Dynamic Island
+- Supports iPhone 14/15/16 Pro, standard notch devices, and Android status bars
+- Header row height: 56px with 20px horizontal padding
+- No absolute positioning — flexbox three-column layout only
+
+Performance:
+
+- `Header` is memoized and only receives stable `title` / `onBack` props
+- `HeaderTimer` is a separate memoized child subscribed only to `elapsedMs`
+- Board, keyboard, and timer ticks do not rerender the header shell
+
+---
+
+## Word Data
+
+- **Guess dictionary**: 14,855 valid 5-letter words
+- **Answer list**: 607 curated common words (no proper nouns, balanced selection)
+- **Categories**: mapped per answer word
+
+Word selection is abstracted via `IPuzzleProvider` / `IDictionaryService` for future backend replacement.
+
+---
+
+## Future Integration
+
+Interfaces prepared (no backend required today):
+
+- `IDailyPuzzleService` — remote daily puzzle delivery
+- `ILeaderboardService` — global rankings
+- `IFriendService` — friend system
+- `IPartyService` — party mode
+
+---
+
+## Tech Stack
+
+- Expo SDK 53
+- React Native 0.79
+- React 19
+- Expo Router 5
+- NativeWind 4
+- Zustand 5
+- Reanimated 3
+- expo-haptics, expo-audio
+- phosphor-react-native
+- date-fns
+- TypeScript 5.8
+
+---
+
+## Common Commands
+
+```bash
+npm start              # Start dev server (clears cache)
+npx expo run:ios       # Native iOS build
+npx expo run:android   # Native Android build
+npx expo prebuild      # Regenerate native folders
+```
+
+### Troubleshooting
+
+```bash
+npx expo start -c      # Clear Metro cache
+rm -rf node_modules package-lock.json && npm install
+```
+
+---
+
+## Changelog
+
+### 2026-06-18 — Project renamed to Word Game
+
+- Renamed project folder from `mark0` to `Word Game`.
+- Updated Expo app display name, slug (`word-game`), and URL scheme (`wordgame`).
+
+### 2026-06-18 — Statistics screen premium redesign
+
+- Rebuilt Statistics into an achievement-focused progression screen with streak hero, overview metrics, and animated sections.
+- Added guess distribution chart with animated horizontal bars (1–6 guesses).
+- Added recent play history timeline (last 7 games) with win/loss, attempts, and date.
+- Extended persisted statistics with `guessDistribution` and `playHistory` fields.
+- Added lightweight Reanimated entrance animations for cards, bars, and timeline items.
+- Added meaningful empty states for no games played and no wins.
+
+### 2026-06-18 — Answer overlay Home button fix
+
+Improved Answer Overlay UI:
+
+- Home button now spans available overlay width
+- Button height standardized to 44px
+- Home action centered and styled as primary CTA
+- Responsive layout across all supported device sizes
+- Fixed Victory Overlay HOME button rendering issue by resolving the actual root cause discovered during code inspection: the overlay card was vertically centered without scroll support, clipping the second action button on constrained viewports; button dimensions moved to inner `View` containers for reliable layout.
+
+### 2026-06-18 — Letter state color system update
+
+Updated Daily Word color system:
+
+- Correct letters remain Blue (`#3F1CEC`)
+- Misplaced letters changed to Yellow (`#E9B949`)
+- Incorrect letters changed to Light Grey (`#B8B8B8`)
+- Applied consistently across board tiles, keyboard, archive replay, statistics, and result screens
+
+Centralized in `LETTER_STATE_COLORS` within `constants/colors.ts`.
+
+### 2026-06-18 — Home screen premium UI refactor
+
+- Rebuilt the home screen with modular components: `HomeHeader`, `TodaysPuzzleCard`, `ActionCard`, `NextPuzzleCountdown`.
+- Removed duplicate navigation title — tab header hidden, single 36px page title remains.
+- Tightened vertical spacing with safe-area-aware header and 16px content gaps.
+- Redesigned Today's Puzzle card: ~25% shorter, single status message, cleaner streak/wins row.
+- Moved countdown into a dedicated section with primary-color timer emphasis.
+- Converted Practice and Archive into equal-width side-by-side action cards.
+- Added shared typography/spacing constants (`constants/typography.ts`) for 36/18/16/13 scale.
+- Isolated countdown rerenders so timer ticks do not update the screen tree.
+
+### 2026-06-18 — Header safe-area refactor
+
+- Added `src/components/daily-word/Header.tsx` with safe-area-aware layout using `useSafeAreaInsets()`.
+- Removed the pause button and moved the solve timer into the header row beside the title.
+- Header sits below the status bar / Dynamic Island with 16px breathing room and a 56px row height.
+- Three-column flex layout keeps the title perfectly centered without absolute positioning.
+- Isolated `HeaderTimer` so timer ticks do not rerender the header shell, board, or keyboard.
+- Removed `GameHeader.tsx`; game screen now composes the shared `Header` component only.
+
+### 2026-06-18 — Keyboard stability bug fix
+
+- Refactored the custom keyboard to render permanently from the static `KEYBOARD_ROWS` layout.
+- Fixed the actual positioning root cause: key `Pressable` boxes were measuring at intrinsic text size because the state-callback style was not applying the assigned width/height in the runtime render tree.
+- Applied keyboard key dimensions through a normal style array so keys render at fixed coordinates inside the keyboard container.
+- Added a temporary keyboard debug mode that reports row counts, visible key count, missing keys, and per-key local/screen coordinates when enabled.
+- Hardened keyboard state normalization and upgrade-only merging so key feedback only changes colors and never affects structure.
+- Verified repeated `APPLE`, `ALERT`, `LILAC`, `QUEUE`, `SPOON`, and `BANJO` submissions keep the static 10 / 9 / 9 row shape.
+
+### 2026-06-18 — Premium puzzle-first UI redesign
+
+- Reworked the Daily Word landing screen into a compact game hub with prominent daily status, streak, countdown, and primary CTA.
+- Increased gameplay focus with a lighter header, larger responsive tiles, compact hints, and a dark bottom-anchored keyboard.
+- Updated victory and defeat overlays to emphasize the solved/revealed word, score, attempts/streak, and clear primary/secondary actions.
+- Aligned keyboard and action styling more closely with the required color palette.
+
+### 2026-06-17 — Daily Word Challenge (initial release)
+
+- Complete Wordle-style gameplay with duplicate-letter evaluation
+- Daily, Practice, and Archive modes with AsyncStorage persistence
+- Hint system (category, first letter, vowel)
+- Scoring, statistics, streak tracking
+- Custom keyboard with state feedback
+- Pause / Victory / Defeat overlays
+- Settings (sound, haptics, large text)
+- Audio feedback and haptics
+- Tile flip, shake, confetti animations
+- Future service abstraction interfaces
+# Word-Game
