@@ -1,9 +1,10 @@
 import {
     CheckCircle,
     Clock,
+    Lightning,
     PuzzlePiece,
 } from 'phosphor-react-native';
-import React, { memo, useMemo } from 'react';
+import React, { memo, useEffect, useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { GAME_COLORS } from '../../constants/colors';
 import { LARGE_TEXT_SCALE } from '../../constants/config';
@@ -21,6 +22,7 @@ type DailyStatus = 'completed' | 'in_progress' | 'ready';
 interface TodaysPuzzleCardProps {
   dailyCompleted: boolean;
   dailyInProgress: boolean;
+  guessCount: number;
 }
 
 interface StatusBadgeProps {
@@ -33,6 +35,7 @@ interface StatusBadgeConfig {
   color: string;
   iconColor: string;
   borderColor: string;
+  borderWidth: number;
   Icon: typeof CheckCircle;
 }
 
@@ -42,26 +45,29 @@ function StatusBadgeComponent({ status, scale }: StatusBadgeProps) {
       case 'completed':
         return {
           label: 'Completed Today',
-          color: GAME_COLORS.secondaryLight,
-          iconColor: GAME_COLORS.primary,
-          borderColor: `${GAME_COLORS.primary}55`,
+          color: GAME_COLORS.green,
+          iconColor: GAME_COLORS.green,
+          borderColor: GAME_COLORS.green,
+          borderWidth: 1,
           Icon: CheckCircle,
         };
       case 'in_progress':
         return {
           label: 'In Progress',
-          color: GAME_COLORS.misplaced,
-          iconColor: GAME_COLORS.misplaced,
-          borderColor: `${GAME_COLORS.misplaced}55`,
+          color: GAME_COLORS.yellow,
+          iconColor: GAME_COLORS.yellow,
+          borderColor: GAME_COLORS.yellow,
+          borderWidth: 1,
           Icon: Clock,
         };
       default:
         return {
-          label: 'Ready to Play',
-          color: GAME_COLORS.primary,
-          iconColor: GAME_COLORS.primary,
-          borderColor: `${GAME_COLORS.primary}55`,
-          Icon: PuzzlePiece,
+          label: 'Play Now',
+          color: GAME_COLORS.white,
+          iconColor: GAME_COLORS.white,
+          borderColor: '#3F1CEC',
+          borderWidth: 1.5,
+          Icon: Lightning,
         };
     }
   }, [status]);
@@ -69,7 +75,15 @@ function StatusBadgeComponent({ status, scale }: StatusBadgeProps) {
   const Icon = config.Icon;
 
   return (
-    <View style={[styles.statusBadge, { borderColor: config.borderColor }]}>
+    <View
+      style={[
+        styles.statusBadge,
+        {
+          borderColor: config.borderColor,
+          borderWidth: config.borderWidth,
+        },
+      ]}
+    >
       <Icon size={14 * scale} color={config.iconColor} weight="fill" />
       <Text
         style={[
@@ -91,6 +105,7 @@ const StatusBadge = memo(StatusBadgeComponent);
 function TodaysPuzzleCardComponent({
   dailyCompleted,
   dailyInProgress,
+  guessCount,
 }: TodaysPuzzleCardProps) {
   const largeText = useSettingsStore(selectLargeTextMode);
   const scale = largeText ? LARGE_TEXT_SCALE : 1;
@@ -100,6 +115,15 @@ function TodaysPuzzleCardComponent({
     if (dailyInProgress) return 'in_progress';
     return 'ready';
   }, [dailyCompleted, dailyInProgress]);
+
+  useEffect(() => {
+    console.log('[TodaysPuzzleCard] badge state', {
+      isCompleted: dailyCompleted,
+      hasProgress: dailyInProgress,
+      guessCount,
+      selectedBadgeState: dailyStatus,
+    });
+  }, [dailyCompleted, dailyInProgress, guessCount, dailyStatus]);
 
   const description = useMemo(() => {
     if (dailyCompleted) {
@@ -193,7 +217,6 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     backgroundColor: GAME_COLORS.surface,
     borderRadius: CHIP_RADIUS,
-    borderWidth: 1,
     flexDirection: 'row',
     gap: 5,
     paddingHorizontal: 10,

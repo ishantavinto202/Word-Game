@@ -39,7 +39,6 @@ function DefeatOverlayComponent({
             </Text>
 
             <View style={styles.results}>
-              <ResultRow label="Score" value={String(result.score)} scale={scale} />
               <ResultRow label="Best Streak" value={String(statistics.bestStreak)} scale={scale} />
               <ResultRow label="Games Won" value={String(statistics.gamesWon)} scale={scale} />
             </View>

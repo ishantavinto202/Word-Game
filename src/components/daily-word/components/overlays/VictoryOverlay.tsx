@@ -42,7 +42,6 @@ function VictoryOverlayComponent({
             </Text>
 
             <View style={styles.results}>
-              <ResultRow label="Score" value={String(result.score)} scale={scale} />
               <ResultRow label="Attempts" value={String(result.attempts)} scale={scale} />
               <ResultRow label="Streak" value={String(statistics.currentStreak)} scale={scale} />
               <ResultRow label="Time" value={formatSolveTime(result.elapsedMs)} scale={scale} />

@@ -16,6 +16,11 @@ import { loadGameSession } from '../services/persistenceService';
 import { puzzleProvider } from '../services/puzzleService';
 import { selectStatistics, useStatisticsStore } from '../stores/statisticsStore';
 import { getTodayKey } from '../utils/dateUtils';
+import {
+  getSessionGuessCount,
+  hasSessionProgress,
+  isSessionCompleted,
+} from '../utils/sessionUtils';
 
 function HomeScreenComponent() {
   const router = useRouter();
@@ -24,16 +29,20 @@ function HomeScreenComponent() {
   const statistics = useStatisticsStore(selectStatistics);
   const [dailyCompleted, setDailyCompleted] = useState(false);
   const [dailyInProgress, setDailyInProgress] = useState(false);
+  const [dailyGuessCount, setDailyGuessCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const today = useMemo(() => getTodayKey(), []);
 
   const refreshDailyStatus = useCallback(async () => {
     const completed = await puzzleProvider.isDailyCompleted(today);
     const session = await loadGameSession(STORAGE_KEYS.daily(today));
-    setDailyCompleted(completed || session?.status === 'won' || session?.status === 'lost');
-    setDailyInProgress(
-      session !== null && (session.status === 'playing' || session.status === 'paused'),
-    );
+    const guessCount = getSessionGuessCount(session);
+    const isCompleted = completed || isSessionCompleted(session);
+    const hasProgress = !isCompleted && hasSessionProgress(session);
+
+    setDailyCompleted(isCompleted);
+    setDailyInProgress(hasProgress);
+    setDailyGuessCount(guessCount);
     setLoading(false);
   }, [today]);
 
@@ -105,6 +114,7 @@ function HomeScreenComponent() {
           <TodaysPuzzleCard
             dailyCompleted={dailyCompleted}
             dailyInProgress={dailyInProgress}
+            guessCount={dailyGuessCount}
           />
 
           <ScoresCard
