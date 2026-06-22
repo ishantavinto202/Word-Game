@@ -63,7 +63,7 @@ const styles = StyleSheet.create({
     width: 92,
   },
   timerText: {
-    color: GAME_COLORS.secondaryDark,
+    color: GAME_COLORS.primaryForeground,
     fontVariant: ['tabular-nums'],
     fontWeight: '700',
     letterSpacing: 0.2,

@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
+  ArrowCounterClockwise,
   Bell,
   MusicNote,
   SpeakerHigh,
@@ -12,11 +13,13 @@ import {
 } from 'phosphor-react-native';
 import { GAME_COLORS } from '../constants/colors';
 import { LARGE_TEXT_SCALE } from '../constants/config';
-import { TYPOGRAPHY } from '../constants/typography';
+import { SPACING, TYPOGRAPHY } from '../constants/typography';
+import { GameButton } from '../components/common/GameButton';
 import { SettingsHeader } from '../components/settings/SettingsHeader';
 import { SettingRow, SETTING_ICON_SIZE } from '../components/settings/SettingRow';
 import { SettingsGroup, SETTINGS_CONTAINER_MARGIN } from '../components/settings/SettingsGroup';
 import { useSettingsStore, selectSettings, selectLargeTextMode } from '../stores/settingsStore';
+import { useGameStore } from '../stores/gameStore';
 import { useDailyWordHydration } from '../hooks/useHydration';
 
 const APP_VERSION = '1.0.0';
@@ -26,6 +29,7 @@ function SettingsScreenComponent() {
   useDailyWordHydration();
   const settings = useSettingsStore(selectSettings);
   const updateSetting = useSettingsStore((s) => s.updateSetting);
+  const resetTodayDaily = useGameStore((s) => s.resetTodayDaily);
   const largeText = useSettingsStore(selectLargeTextMode);
   const scale = largeText ? LARGE_TEXT_SCALE : 1;
 
@@ -40,6 +44,12 @@ function SettingsScreenComponent() {
     },
     [updateSetting],
   );
+
+  const handleResetToday = useCallback(async () => {
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    await resetTodayDaily();
+    router.replace('/daily-word/play?mode=daily');
+  }, [resetTodayDaily, router]);
 
   const iconColor = GAME_COLORS.secondaryLight;
   const iconSize = SETTING_ICON_SIZE * scale;
@@ -104,6 +114,43 @@ function SettingsScreenComponent() {
           }
         />
 
+        <View style={styles.devSection}>
+          <Text
+            style={[
+              styles.devSectionTitle,
+              {
+                fontSize: TYPOGRAPHY.caption.fontSize * scale,
+              },
+            ]}
+          >
+            Testing
+          </Text>
+          <GameButton
+            label="Reset Today's Puzzle"
+            onPress={handleResetToday}
+            variant="secondary"
+            scale={scale}
+            icon={
+              <ArrowCounterClockwise
+                size={SETTING_ICON_SIZE * scale}
+                color={GAME_COLORS.primaryForeground}
+                weight="bold"
+              />
+            }
+            accessibilityLabel="Reset today's puzzle and timer for testing"
+          />
+          <Text
+            style={[
+              styles.devHelperText,
+              {
+                fontSize: TYPOGRAPHY.caption.fontSize * scale * 0.9,
+              },
+            ]}
+          >
+            Clears today&apos;s completion, saved game, and timer so you can play again.
+          </Text>
+        </View>
+
         <View style={styles.footer}>
           <Text
             style={[
@@ -113,7 +160,7 @@ function SettingsScreenComponent() {
               },
             ]}
           >
-            Word Game · v{APP_VERSION}
+            Word Nerd · v{APP_VERSION}
           </Text>
         </View>
       </ScrollView>
@@ -135,6 +182,22 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     paddingBottom: 32,
     paddingHorizontal: SETTINGS_CONTAINER_MARGIN,
+  },
+  devSection: {
+    gap: SPACING.xs,
+    marginTop: SPACING.md,
+  },
+  devSectionTitle: {
+    color: GAME_COLORS.secondaryLight,
+    fontWeight: '700',
+    letterSpacing: 0.8,
+    textTransform: 'uppercase',
+  },
+  devHelperText: {
+    color: GAME_COLORS.secondaryLight,
+    fontWeight: '500',
+    lineHeight: 18,
+    opacity: 0.85,
   },
   footer: {
     alignItems: 'center',

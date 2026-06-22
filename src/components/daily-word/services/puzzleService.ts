@@ -3,8 +3,9 @@ import { hashString } from '../utils/hash';
 import { formatHeaderDate, getTodayKey, parseDateKey } from '../utils/dateUtils';
 import type { GameMode, PuzzleMetadata } from '../types';
 import type { IPuzzleProvider } from './interfaces/IPuzzleProvider';
-import { loadJson, saveJson } from './persistenceService';
+import { loadJson, removeGameSession, saveJson } from './persistenceService';
 import { STORAGE_KEYS } from '../constants/storageKeys';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 class LocalPuzzleProvider implements IPuzzleProvider {
   private getAnswerForKey(puzzleKey: string): string {
@@ -40,6 +41,11 @@ class LocalPuzzleProvider implements IPuzzleProvider {
 
   async markDailyCompleted(dateKey: string): Promise<void> {
     await saveJson(STORAGE_KEYS.dailyCompleted(dateKey), true);
+  }
+
+  async resetDailyPuzzle(dateKey: string): Promise<void> {
+    await AsyncStorage.removeItem(STORAGE_KEYS.dailyCompleted(dateKey));
+    await removeGameSession(STORAGE_KEYS.daily(dateKey));
   }
 
   getArchiveStartDateKey(): string {

@@ -113,7 +113,9 @@ function GameScreenComponent() {
           </Text>
         )}
 
-        <GameKeyboard onKeyPress={onKeyPress} disabled={keyboardDisabled} />
+        <View style={styles.keyboardWrap}>
+          <GameKeyboard onKeyPress={onKeyPress} disabled={keyboardDisabled} />
+        </View>
       </View>
 
       <VictoryOverlay
@@ -168,5 +170,8 @@ const styles = StyleSheet.create({
     fontWeight: TYPOGRAPHY.caption.fontWeight,
     marginBottom: SPACING.xs,
     textAlign: 'center',
+  },
+  keyboardWrap: {
+    flexShrink: 0,
   },
 });

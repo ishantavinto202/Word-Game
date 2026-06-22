@@ -17,11 +17,8 @@ interface PlayHistoryItemProps {
 
 function PlayHistoryItemComponent({ entry, isLast, scale }: PlayHistoryItemProps) {
   const Icon = entry.won ? CheckCircle : XCircle;
-  const iconColor = entry.won ? GAME_COLORS.primary : GAME_COLORS.secondaryLight;
+  const iconColor = entry.won ? GAME_COLORS.green : GAME_COLORS.red;
   const resultLabel = entry.won ? 'Win' : 'Loss';
-  const attemptsLabel = entry.won
-    ? `${entry.attempts} ${entry.attempts === 1 ? 'guess' : 'guesses'}`
-    : `${entry.attempts} tries`;
   const dateLabel = format(new Date(entry.completedAt), 'MMM d');
 
   return (
@@ -42,9 +39,6 @@ function PlayHistoryItemComponent({ entry, isLast, scale }: PlayHistoryItemProps
             {dateLabel}
           </Text>
         </View>
-        <Text style={[styles.attemptsText, { fontSize: TYPOGRAPHY.caption.fontSize * scale }]}>
-          {attemptsLabel}
-        </Text>
       </View>
     </View>
   );
@@ -110,7 +104,7 @@ const styles = StyleSheet.create({
     padding: CARD_PADDING,
   },
   title: {
-    color: GAME_COLORS.secondaryDark,
+    color: GAME_COLORS.primaryForeground,
     fontWeight: TYPOGRAPHY.sectionTitle.fontWeight,
     letterSpacing: TYPOGRAPHY.sectionTitle.letterSpacing,
     marginBottom: SPACING.sm,
@@ -138,10 +132,10 @@ const styles = StyleSheet.create({
     width: 12,
   },
   dotWin: {
-    backgroundColor: GAME_COLORS.primary,
+    backgroundColor: GAME_COLORS.green,
   },
   dotLoss: {
-    backgroundColor: GAME_COLORS.secondaryLight,
+    backgroundColor: GAME_COLORS.red,
   },
   line: {
     backgroundColor: GAME_COLORS.border,
@@ -164,16 +158,11 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   resultText: {
-    color: GAME_COLORS.secondaryDark,
+    color: GAME_COLORS.primaryForeground,
     fontWeight: '800',
   },
   dateText: {
     color: GAME_COLORS.secondaryLight,
     fontWeight: TYPOGRAPHY.caption.fontWeight,
-  },
-  attemptsText: {
-    color: GAME_COLORS.secondaryLight,
-    fontWeight: TYPOGRAPHY.caption.fontWeight,
-    marginTop: 2,
   },
 });

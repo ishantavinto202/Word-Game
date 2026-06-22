@@ -30,9 +30,10 @@ function ArchiveCalendarDayComponent({
   const dayNumber = date.getDate();
   const circleSize = DAY_CIRCLE_SIZE * scale;
   const isInProgress = status === 'in_progress';
-  const isCompleted = status === 'won' || status === 'lost';
-  const showTodayOutline =
-    isToday && !isSelected && !isInProgress && !isCompleted;
+  const isSolved = status === 'won';
+  const isLost = status === 'lost';
+  const hasStatusFill = isInProgress || isSolved || isLost;
+  const showTodayOutline = isToday && !isSelected && !hasStatusFill;
 
   const handlePress = useCallback(() => {
     onSelect(dateKey);
@@ -40,7 +41,7 @@ function ArchiveCalendarDayComponent({
 
   const accessibilityLabel = `${dateKey}${isToday ? ', today' : ''}${
     isSelected ? ', selected' : ''
-  }${isInProgress ? ', in progress' : ''}${isCompleted ? `, ${status}` : ''}`;
+  }${isInProgress ? ', in progress' : ''}${isSolved ? ', solved' : ''}${isLost ? ', lost' : ''}`;
 
   return (
     <View style={styles.cellSlot}>
@@ -63,9 +64,11 @@ function ArchiveCalendarDayComponent({
               height: circleSize,
               borderRadius: circleSize / 2,
             },
-            isSelected && styles.dayCircleSelected,
-            !isSelected && isInProgress && styles.dayCircleInProgress,
-            !isSelected && isCompleted && styles.dayCircleCompleted,
+            isInProgress && styles.dayCircleInProgress,
+            isSolved && styles.dayCircleSolved,
+            isLost && styles.dayCircleLost,
+            isSelected && !hasStatusFill && styles.dayCircleSelected,
+            isSelected && hasStatusFill && styles.dayCircleSelectedStroke,
             showTodayOutline && styles.dayCircleToday,
             !isAvailable && styles.dayCircleDisabled,
           ]}
@@ -76,9 +79,9 @@ function ArchiveCalendarDayComponent({
               {
                 fontSize: TYPOGRAPHY.body.fontSize * scale * 0.88,
               },
-              isSelected && styles.dayNumberSelected,
-              !isSelected && isInProgress && styles.dayNumberOnYellowFill,
-              !isSelected && isCompleted && styles.dayNumberOnGreenFill,
+              isSelected && !hasStatusFill && styles.dayNumberSelected,
+              isInProgress && styles.dayNumberOnYellowFill,
+              (isSolved || isLost) && styles.dayNumberOnStatusFill,
               !isAvailable && styles.dayNumberDisabled,
             ]}
           >
@@ -116,13 +119,21 @@ const styles = StyleSheet.create({
     backgroundColor: GAME_COLORS.primary,
     borderColor: GAME_COLORS.primary,
   },
+  dayCircleSelectedStroke: {
+    borderColor: GAME_COLORS.primary,
+    borderWidth: 2,
+  },
   dayCircleInProgress: {
     backgroundColor: GAME_COLORS.misplaced,
     borderColor: GAME_COLORS.misplaced,
   },
-  dayCircleCompleted: {
-    backgroundColor: GAME_COLORS.completed,
-    borderColor: GAME_COLORS.completed,
+  dayCircleSolved: {
+    backgroundColor: GAME_COLORS.green,
+    borderColor: GAME_COLORS.green,
+  },
+  dayCircleLost: {
+    backgroundColor: GAME_COLORS.red,
+    borderColor: GAME_COLORS.red,
   },
   dayCircleToday: {
     borderColor: GAME_COLORS.primary,
@@ -131,7 +142,7 @@ const styles = StyleSheet.create({
     opacity: 0.32,
   },
   dayNumber: {
-    color: GAME_COLORS.secondaryDark,
+    color: GAME_COLORS.primaryForeground,
     fontVariant: ['tabular-nums'],
     fontWeight: '700',
   },
@@ -139,9 +150,9 @@ const styles = StyleSheet.create({
     color: GAME_COLORS.white,
   },
   dayNumberOnYellowFill: {
-    color: GAME_COLORS.secondaryDark,
+    color: GAME_COLORS.secondary,
   },
-  dayNumberOnGreenFill: {
+  dayNumberOnStatusFill: {
     color: GAME_COLORS.white,
   },
   dayNumberDisabled: {

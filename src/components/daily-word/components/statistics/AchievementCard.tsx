@@ -68,7 +68,7 @@ const styles = StyleSheet.create({
   },
   iconWrap: {
     alignItems: 'center',
-    backgroundColor: GAME_COLORS.background,
+    backgroundColor: GAME_COLORS.input,
     borderColor: GAME_COLORS.border,
     borderRadius: BUTTON_RADIUS,
     borderWidth: 1,
@@ -87,7 +87,7 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
   },
   value: {
-    color: GAME_COLORS.secondaryDark,
+    color: GAME_COLORS.primaryForeground,
     fontWeight: '900',
     marginTop: 4,
   },

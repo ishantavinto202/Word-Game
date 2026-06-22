@@ -41,11 +41,11 @@ export const CARD_PADDING = 20;
 export const HERO_CARD_PADDING = 24;
 
 export const CARD_ELEVATION = {
-  shadowColor: '#282828',
+  shadowColor: '#000000',
   shadowOffset: { width: 0, height: 4 },
-  shadowOpacity: 0.07,
+  shadowOpacity: 0.35,
   shadowRadius: 12,
-  elevation: 3,
+  elevation: 4,
 } as const;
 
 export const SECTION_LABEL = {
@@ -55,7 +55,7 @@ export const SECTION_LABEL = {
 };
 
 export const SURFACE_STYLE = {
-  backgroundColor: '#FFFFFF',
+  backgroundColor: '#202020',
   borderRadius: CONTAINER_RADIUS,
   ...CARD_ELEVATION,
 } as const;

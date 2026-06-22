@@ -21,13 +21,14 @@ export const overlayStyles = StyleSheet.create({
   },
   centeredContent: {
     alignItems: 'center',
+    backgroundColor: GAME_COLORS.overlay,
     flex: 1,
     justifyContent: 'center',
     padding: SPACING.md,
   },
   card: {
     alignSelf: 'stretch',
-    backgroundColor: GAME_COLORS.white,
+    backgroundColor: GAME_COLORS.bottomSheet,
     borderColor: GAME_COLORS.border,
     borderRadius: CONTAINER_RADIUS,
     borderWidth: 1,
@@ -37,7 +38,7 @@ export const overlayStyles = StyleSheet.create({
     zIndex: 1,
   },
   eyebrow: {
-    color: GAME_COLORS.secondaryLight,
+    color: GAME_COLORS.mutedForeground,
     fontWeight: SECTION_LABEL.fontWeight,
     letterSpacing: SECTION_LABEL.letterSpacing,
     textAlign: 'center',
@@ -51,14 +52,14 @@ export const overlayStyles = StyleSheet.create({
     textAlign: 'center',
   },
   wordNeutral: {
-    color: GAME_COLORS.secondaryDark,
+    color: GAME_COLORS.primaryForeground,
     fontWeight: '800',
     letterSpacing: 3,
     marginTop: SPACING.xs,
     textAlign: 'center',
   },
   results: {
-    backgroundColor: GAME_COLORS.surface,
+    backgroundColor: GAME_COLORS.input,
     borderColor: GAME_COLORS.border,
     borderRadius: CONTAINER_RADIUS,
     borderWidth: 1,
@@ -72,11 +73,11 @@ export const overlayStyles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   resultLabel: {
-    color: GAME_COLORS.secondaryLight,
+    color: GAME_COLORS.mutedForeground,
     fontWeight: TYPOGRAPHY.body.fontWeight,
   },
   resultValue: {
-    color: GAME_COLORS.secondaryDark,
+    color: GAME_COLORS.primaryForeground,
     fontWeight: '800',
   },
   buttonStack: {
@@ -85,7 +86,7 @@ export const overlayStyles = StyleSheet.create({
     width: '100%',
   },
   modalTitle: {
-    color: GAME_COLORS.secondaryDark,
+    color: GAME_COLORS.primaryForeground,
     fontWeight: '700',
     letterSpacing: TYPOGRAPHY.sectionTitle.letterSpacing,
     marginBottom: SPACING.sm,

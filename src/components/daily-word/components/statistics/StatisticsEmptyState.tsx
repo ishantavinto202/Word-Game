@@ -34,7 +34,7 @@ function StatisticsEmptyStateComponent() {
           },
         ]}
       >
-        Complete your first daily puzzle to unlock streaks, guess distribution, and play history.
+        Complete your first daily puzzle to unlock streaks and play history.
       </Text>
     </Animated.View>
   );
@@ -53,7 +53,7 @@ const styles = StyleSheet.create({
   },
   iconWrap: {
     alignItems: 'center',
-    backgroundColor: GAME_COLORS.background,
+    backgroundColor: GAME_COLORS.input,
     borderColor: GAME_COLORS.border,
     borderRadius: BUTTON_RADIUS,
     borderWidth: 1,
@@ -62,7 +62,7 @@ const styles = StyleSheet.create({
     width: 56,
   },
   title: {
-    color: GAME_COLORS.secondaryDark,
+    color: GAME_COLORS.primaryForeground,
     fontWeight: '900',
     marginTop: SPACING.sm,
     textAlign: 'center',

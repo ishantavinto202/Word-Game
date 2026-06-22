@@ -77,7 +77,7 @@ function ArchiveCalendarComponent({
         >
           <CaretLeft
             size={iconSize}
-            color={canGoPrevious ? GAME_COLORS.secondaryDark : GAME_COLORS.secondaryLight}
+            color={canGoPrevious ? GAME_COLORS.primaryForeground : GAME_COLORS.mutedForeground}
             weight="bold"
           />
         </Pressable>
@@ -112,7 +112,7 @@ function ArchiveCalendarComponent({
         >
           <CaretRight
             size={iconSize}
-            color={canGoNext ? GAME_COLORS.secondaryDark : GAME_COLORS.secondaryLight}
+            color={canGoNext ? GAME_COLORS.primaryForeground : GAME_COLORS.mutedForeground}
             weight="bold"
           />
         </Pressable>
@@ -197,7 +197,7 @@ const styles = StyleSheet.create({
     opacity: 0.75,
   },
   monthLabel: {
-    color: GAME_COLORS.secondaryDark,
+    color: GAME_COLORS.primaryForeground,
     fontWeight: TYPOGRAPHY.sectionTitle.fontWeight,
     letterSpacing: TYPOGRAPHY.sectionTitle.letterSpacing,
   },

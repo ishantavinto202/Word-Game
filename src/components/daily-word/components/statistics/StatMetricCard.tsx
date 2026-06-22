@@ -58,7 +58,7 @@ const styles = StyleSheet.create({
     padding: CARD_PADDING,
   },
   value: {
-    color: GAME_COLORS.secondaryDark,
+    color: GAME_COLORS.primaryForeground,
     fontWeight: '900',
     letterSpacing: -0.5,
   },

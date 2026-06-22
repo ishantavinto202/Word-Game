@@ -61,7 +61,7 @@ function ScreenHeaderComponent({
             accessibilityLabel="Go back"
             style={({ pressed }) => [styles.backButton, pressed && styles.backButtonPressed]}
           >
-            <ArrowLeft size={22 * scale} color={GAME_COLORS.secondaryDark} weight="bold" />
+            <ArrowLeft size={22 * scale} color={GAME_COLORS.primaryForeground} weight="bold" />
           </Pressable>
           {rightSlot ?? <View style={styles.sideSpacer} />}
         </View>
@@ -123,7 +123,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: BACK_BUTTON_SIZE + SPACING.xs,
   },
   title: {
-    color: GAME_COLORS.secondaryDark,
+    color: GAME_COLORS.primaryForeground,
     fontWeight: '700',
     letterSpacing: -0.4,
     textAlign: 'center',

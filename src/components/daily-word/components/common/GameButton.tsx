@@ -97,7 +97,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   secondaryText: {
-    color: GAME_COLORS.secondaryDark,
+    color: GAME_COLORS.primaryForeground,
     fontWeight: '700',
   },
   textDisabled: {

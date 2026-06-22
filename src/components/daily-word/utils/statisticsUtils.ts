@@ -9,8 +9,6 @@ export const EMPTY_GUESS_DISTRIBUTION: GuessDistribution = {
   6: 0,
 };
 
-export const GUESS_BUCKETS = [1, 2, 3, 4, 5, 6] as const;
-
 export function normalizeStatisticsData(data: Partial<StatisticsData>): StatisticsData {
   return {
     gamesPlayed: data.gamesPlayed ?? 0,
@@ -25,11 +23,6 @@ export function normalizeStatisticsData(data: Partial<StatisticsData>): Statisti
     },
     playHistory: data.playHistory ?? [],
   };
-}
-
-export function getGuessDistributionMax(distribution: GuessDistribution): number {
-  const values = GUESS_BUCKETS.map((bucket) => distribution[bucket]);
-  return Math.max(1, ...values);
 }
 
 export function getStreakMessage(streak: number, gamesPlayed: number): string {

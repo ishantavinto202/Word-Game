@@ -1,9 +1,12 @@
 import React from 'react';
 import { Tabs } from 'expo-router';
+import { ThemeStatusBar } from '@/src/components/daily-word/components/common/ThemeStatusBar';
 
 export default function TabLayout() {
   return (
-    <Tabs
+    <>
+      <ThemeStatusBar />
+      <Tabs
       screenOptions={{
         headerShown: false,
         tabBarStyle: { display: 'none' },
@@ -11,7 +14,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Daily Word',
+          title: 'Word Nerd',
         }}
       />
       <Tabs.Screen
@@ -21,5 +24,6 @@ export default function TabLayout() {
         }}
       />
     </Tabs>
+    </>
   );
 }

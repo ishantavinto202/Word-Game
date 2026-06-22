@@ -4,12 +4,11 @@
 
 @layer base {
   :root {
-    /* Light mode colors - keeping the same for now since the app seems to be dark mode only */
     --primary: #3f2cec;
     --primaryDark: #0f0f0f;
     --primaryForeground: #ffffff;
     --mutedForeground: #878787;
-    --secondary: #000000;
+    --secondary: #0e0e0e;
     --secondaryForeground: #878787;
     --secondaryDark: #282828;
     --red: #fb0000;

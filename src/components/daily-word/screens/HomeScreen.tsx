@@ -1,4 +1,5 @@
 import { useRouter } from 'expo-router';
+import { useFocusEffect } from '@react-navigation/native';
 import { CalendarBlank, DiceFive } from 'phosphor-react-native';
 import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
@@ -27,20 +28,29 @@ function HomeScreenComponent() {
   const [loading, setLoading] = useState(true);
   const today = useMemo(() => getTodayKey(), []);
 
+  const refreshDailyStatus = useCallback(async () => {
+    const completed = await puzzleProvider.isDailyCompleted(today);
+    const session = await loadGameSession(STORAGE_KEYS.daily(today));
+    setDailyCompleted(completed || session?.status === 'won' || session?.status === 'lost');
+    setDailyInProgress(
+      session !== null && (session.status === 'playing' || session.status === 'paused'),
+    );
+    setLoading(false);
+  }, [today]);
+
   useEffect(() => {
-    async function checkDaily() {
-      const completed = await puzzleProvider.isDailyCompleted(today);
-      const session = await loadGameSession(STORAGE_KEYS.daily(today));
-      setDailyCompleted(completed || session?.status === 'won' || session?.status === 'lost');
-      setDailyInProgress(
-        session !== null && (session.status === 'playing' || session.status === 'paused'),
-      );
-      setLoading(false);
-    }
     if (hydrated) {
-      checkDaily();
+      void refreshDailyStatus();
     }
-  }, [hydrated, today]);
+  }, [hydrated, refreshDailyStatus]);
+
+  useFocusEffect(
+    useCallback(() => {
+      if (hydrated) {
+        void refreshDailyStatus();
+      }
+    }, [hydrated, refreshDailyStatus]),
+  );
 
   const goToDaily = useCallback(() => {
     router.push('/daily-word/play?mode=daily');

@@ -1,6 +1,6 @@
 import React, { memo, useCallback, useRef } from 'react';
-import { Pressable, StyleSheet, Text } from 'react-native';
-import type { LayoutChangeEvent, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import type { LayoutChangeEvent } from 'react-native';
 import { GAME_COLORS, LETTER_STATE_COLORS } from '../../constants/colors';
 import type { KeyState } from '../../types';
 import { BUTTON_RADIUS } from '../../constants/typography';
@@ -52,6 +52,12 @@ function KeyboardKeyComponent({
   const scale = largeText ? LARGE_TEXT_SCALE : 1;
   const fontSize = (keyLabel.length > 1 ? 11 : 14) * scale;
   const isActionKey = keyLabel === 'ENTER' || keyLabel === 'DELETE';
+  const keyDimensions = {
+    width,
+    height,
+    minWidth: width,
+    minHeight: height,
+  };
 
   const handleLayout = useCallback(
     (event: LayoutChangeEvent) => {
@@ -89,19 +95,25 @@ function KeyboardKeyComponent({
       ref={keyRef}
       onLayout={handleLayout}
       onPress={() => onPress(keyLabel)}
-      style={[
-        styles.key,
-        isActionKey && styles.actionKey,
-        {
-          height,
-          width,
-          backgroundColor: colors.bg,
-        },
-      ]}
+      style={[styles.keyOuter, keyDimensions]}
     >
-      <Text style={[styles.keyText, { color: colors.text, fontSize }]}>
-        {keyLabel === 'DELETE' ? '⌫' : keyLabel}
-      </Text>
+      {({ pressed }) => (
+        <View
+          style={[
+            styles.key,
+            isActionKey && styles.actionKey,
+            keyDimensions,
+            {
+              backgroundColor: colors.bg,
+              opacity: pressed ? 0.72 : 1,
+            },
+          ]}
+        >
+          <Text style={[styles.keyText, { color: colors.text, fontSize }]}>
+            {keyLabel === 'DELETE' ? '⌫' : keyLabel}
+          </Text>
+        </View>
+      )}
     </Pressable>
   );
 }
@@ -111,7 +123,7 @@ function getKeyColors(state: KeyState) {
     case 'correct':
       return { bg: LETTER_STATE_COLORS.correct, text: LETTER_STATE_COLORS.text };
     case 'misplaced':
-      return { bg: LETTER_STATE_COLORS.misplaced, text: LETTER_STATE_COLORS.text };
+      return { bg: LETTER_STATE_COLORS.misplaced, text: LETTER_STATE_COLORS.hintText };
     case 'incorrect':
       return { bg: LETTER_STATE_COLORS.incorrect, text: LETTER_STATE_COLORS.text };
     default:
@@ -122,11 +134,13 @@ function getKeyColors(state: KeyState) {
 export const KeyboardKey = memo(KeyboardKeyComponent);
 
 const styles = StyleSheet.create({
+  keyOuter: {
+    flexGrow: 0,
+    flexShrink: 0,
+  },
   key: {
     alignItems: 'center',
     borderRadius: BUTTON_RADIUS,
-    flexGrow: 0,
-    flexShrink: 0,
     justifyContent: 'center',
   },
   actionKey: {

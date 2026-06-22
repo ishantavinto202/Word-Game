@@ -1,4 +1,4 @@
-import { ChartBar, Gear, Sparkle } from 'phosphor-react-native';
+import { ArrowLeft, ChartBar, Gear, Sparkle } from 'phosphor-react-native';
 import React, { memo, useCallback } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -54,54 +54,68 @@ function HomeHeaderComponent({ subtitle, onStatistics, onSettings }: HomeHeaderP
   const largeText = useSettingsStore(selectLargeTextMode);
   const scale = largeText ? LARGE_TEXT_SCALE : 1;
 
+  const handleBackPlaceholder = useCallback(() => {
+    // Placeholder back action — wire up navigation when ready.
+  }, []);
+
   return (
     <View style={[styles.wrapper, { paddingTop: insets.top + HEADER_TOP_PADDING }]}>
-      <View style={styles.titleRow}>
-        <View style={styles.titleBlock}>
-          <View style={styles.brandRow}>
-            <View style={styles.brandIcon}>
-              <Sparkle size={16 * scale} color={GAME_COLORS.primary} weight="fill" />
-            </View>
-            <Text
-              style={[
-                styles.eyebrow,
-                {
-                  fontSize: TYPOGRAPHY.caption.fontSize * scale,
-                },
-              ]}
-            >
-              Daily Challenge
-            </Text>
+      <View style={styles.topBar}>
+        <Pressable
+          onPress={handleBackPlaceholder}
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel="Go back"
+          accessibilityHint="Placeholder button"
+          style={({ pressed }) => [styles.backButton, pressed && styles.backButtonPressed]}
+        >
+          <ArrowLeft size={22 * scale} color={GAME_COLORS.primaryForeground} weight="bold" />
+        </Pressable>
+        <View style={styles.actions}>
+          <HeaderIconButton onPress={onStatistics} accessibilityLabel="Statistics">
+            <ChartBar size={ICON_SIZE * scale} color={GAME_COLORS.primaryForeground} weight="bold" />
+          </HeaderIconButton>
+          <HeaderIconButton onPress={onSettings} accessibilityLabel="Settings">
+            <Gear size={ICON_SIZE * scale} color={GAME_COLORS.primaryForeground} weight="bold" />
+          </HeaderIconButton>
+        </View>
+      </View>
+      <View style={styles.titleBlock}>
+        <View style={styles.brandRow}>
+          <View style={styles.brandIcon}>
+            <Sparkle size={16 * scale} color={GAME_COLORS.primary} weight="fill" />
           </View>
           <Text
             style={[
-              styles.pageTitle,
+              styles.eyebrow,
               {
-                fontSize: TYPOGRAPHY.pageTitle.fontSize * scale,
+                fontSize: TYPOGRAPHY.caption.fontSize * scale,
               },
             ]}
           >
-            Daily Word
-          </Text>
-          <Text
-            style={[
-              styles.subtitle,
-              {
-                fontSize: TYPOGRAPHY.body.fontSize * scale,
-              },
-            ]}
-          >
-            {subtitle}
+            Daily Challenge
           </Text>
         </View>
-        <View style={styles.actions}>
-          <HeaderIconButton onPress={onStatistics} accessibilityLabel="Statistics">
-            <ChartBar size={ICON_SIZE * scale} color={GAME_COLORS.secondaryDark} weight="bold" />
-          </HeaderIconButton>
-          <HeaderIconButton onPress={onSettings} accessibilityLabel="Settings">
-            <Gear size={ICON_SIZE * scale} color={GAME_COLORS.secondaryDark} weight="bold" />
-          </HeaderIconButton>
-        </View>
+        <Text
+          style={[
+            styles.pageTitle,
+            {
+              fontSize: TYPOGRAPHY.pageTitle.fontSize * scale,
+            },
+          ]}
+        >
+          Word Nerd
+        </Text>
+        <Text
+          style={[
+            styles.subtitle,
+            {
+              fontSize: TYPOGRAPHY.body.fontSize * scale,
+            },
+          ]}
+        >
+          {subtitle}
+        </Text>
       </View>
     </View>
   );
@@ -113,13 +127,26 @@ const styles = StyleSheet.create({
   wrapper: {
     marginBottom: SPACING.sm,
   },
-  titleRow: {
-    alignItems: 'flex-start',
+  topBar: {
+    alignItems: 'center',
     flexDirection: 'row',
     justifyContent: 'space-between',
+    marginBottom: SPACING.sm,
+  },
+  backButton: {
+    alignItems: 'center',
+    backgroundColor: GAME_COLORS.surface,
+    borderColor: GAME_COLORS.border,
+    borderRadius: BACK_BUTTON_SIZE / 2,
+    borderWidth: 1,
+    height: BACK_BUTTON_SIZE,
+    justifyContent: 'center',
+    width: BACK_BUTTON_SIZE,
+  },
+  backButtonPressed: {
+    opacity: 0.75,
   },
   titleBlock: {
-    flex: 1,
     paddingRight: SPACING.xs,
   },
   brandRow: {
@@ -143,7 +170,7 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
   },
   pageTitle: {
-    color: GAME_COLORS.secondaryDark,
+    color: GAME_COLORS.primaryForeground,
     fontWeight: TYPOGRAPHY.pageTitle.fontWeight,
     letterSpacing: TYPOGRAPHY.pageTitle.letterSpacing,
   },

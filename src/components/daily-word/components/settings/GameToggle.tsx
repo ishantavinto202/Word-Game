@@ -14,8 +14,8 @@ const THUMB_SIZE = 24;
 const TRACK_PADDING = 3;
 const THUMB_TRAVEL = TRACK_WIDTH - THUMB_SIZE - TRACK_PADDING * 2;
 
-const OFF_TRACK_COLOR = '#F1F1F4';
-const OFF_BORDER_COLOR = '#E2E2EA';
+const OFF_TRACK_COLOR = GAME_COLORS.input;
+const OFF_BORDER_COLOR = GAME_COLORS.border;
 
 const SPRING_CONFIG = {
   damping: 18,
@@ -109,10 +109,10 @@ const styles = StyleSheet.create({
     shadowOpacity: 0,
   },
   thumb: {
-    backgroundColor: GAME_COLORS.white,
+    backgroundColor: GAME_COLORS.primaryForeground,
     borderRadius: THUMB_SIZE / 2,
     height: THUMB_SIZE,
-    shadowColor: '#282828',
+    shadowColor: '#000000',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.12,
     shadowRadius: 2,

@@ -23,7 +23,7 @@ function NextPuzzleCountdownComponent() {
   return (
     <View style={styles.container}>
       <View style={styles.iconBadge}>
-        <Timer size={18 * scale} color={GAME_COLORS.primary} weight="fill" />
+        <Timer size={18 * scale} color={GAME_COLORS.white} weight="fill" />
       </View>
       <View style={styles.copy}>
         <Text
@@ -81,7 +81,7 @@ const styles = StyleSheet.create({
   },
   iconBadge: {
     alignItems: 'center',
-    backgroundColor: GAME_COLORS.white,
+    backgroundColor: GAME_COLORS.input,
     borderRadius: 14,
     height: 44,
     justifyContent: 'center',
@@ -92,13 +92,13 @@ const styles = StyleSheet.create({
     minWidth: 0,
   },
   eyebrow: {
-    color: GAME_COLORS.primary,
+    color: GAME_COLORS.secondaryLight,
     fontWeight: '800',
     letterSpacing: 0.8,
     textTransform: 'uppercase',
   },
   timer: {
-    color: GAME_COLORS.secondaryDark,
+    color: GAME_COLORS.primary,
     fontVariant: ['tabular-nums'],
     fontWeight: '900',
     letterSpacing: -0.5,

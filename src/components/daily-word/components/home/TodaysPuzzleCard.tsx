@@ -1,8 +1,8 @@
 import {
-  Check,
   CheckCircle,
   Clock,
   Fire,
+  Lightning,
   Play,
   PuzzlePiece,
   Trophy,
@@ -89,25 +89,39 @@ interface StatusBadgeProps {
   scale: number;
 }
 
+interface StatusBadgeConfig {
+  label: string;
+  color: string;
+  iconColor: string;
+  borderColor: string;
+  Icon: typeof CheckCircle;
+}
+
 function StatusBadgeComponent({ status, scale }: StatusBadgeProps) {
-  const config = useMemo(() => {
+  const config = useMemo((): StatusBadgeConfig => {
     switch (status) {
       case 'completed':
         return {
           label: 'Completed Today',
-          color: GAME_COLORS.primary,
+          color: GAME_COLORS.secondaryLight,
+          iconColor: GAME_COLORS.primary,
+          borderColor: `${GAME_COLORS.primary}55`,
           Icon: CheckCircle,
         };
       case 'in_progress':
         return {
           label: 'In Progress',
           color: GAME_COLORS.misplaced,
+          iconColor: GAME_COLORS.misplaced,
+          borderColor: `${GAME_COLORS.misplaced}55`,
           Icon: Clock,
         };
       default:
         return {
           label: 'Ready to Play',
           color: GAME_COLORS.primary,
+          iconColor: GAME_COLORS.primary,
+          borderColor: `${GAME_COLORS.primary}55`,
           Icon: PuzzlePiece,
         };
     }
@@ -116,8 +130,8 @@ function StatusBadgeComponent({ status, scale }: StatusBadgeProps) {
   const Icon = config.Icon;
 
   return (
-    <View style={[styles.statusBadge, { borderColor: `${config.color}55` }]}>
-      <Icon size={14 * scale} color={config.color} weight="fill" />
+    <View style={[styles.statusBadge, { borderColor: config.borderColor }]}>
+      <Icon size={14 * scale} color={config.iconColor} weight="fill" />
       <Text
         style={[
           styles.statusBadgeText,
@@ -187,7 +201,7 @@ function TodaysPuzzleCardComponent({
       <View style={styles.heroHeader}>
         <View style={styles.heroTitleRow}>
           <View style={styles.heroIconBadge}>
-            <PuzzlePiece size={22 * scale} color={GAME_COLORS.primary} weight="fill" />
+            <PuzzlePiece size={22 * scale} color={GAME_COLORS.white} weight="fill" />
           </View>
           <View style={styles.heroCopy}>
             <Text
@@ -218,21 +232,21 @@ function TodaysPuzzleCardComponent({
 
       <View style={styles.statsRow}>
         <AchievementStat
-          icon={<Fire size={iconSize} color={GAME_COLORS.primary} weight="fill" />}
+          icon={<Fire size={iconSize} color={GAME_COLORS.white} weight="fill" />}
           label="Streak"
           value={String(currentStreak)}
           scale={scale}
           highlight={streakHighlight}
         />
         <AchievementStat
-          icon={<Trophy size={iconSize} color={GAME_COLORS.primary} weight="fill" />}
-          label="Longest Streak"
+          icon={<Trophy size={iconSize} color={GAME_COLORS.white} weight="fill" />}
+          label="Best"
           value={String(bestStreak)}
           scale={scale}
           highlight={bestStreak > 0}
         />
         <AchievementStat
-          icon={<Check size={iconSize} color={GAME_COLORS.primary} weight="bold" />}
+          icon={<Lightning size={iconSize} color={GAME_COLORS.white} weight="fill" />}
           label="Wins"
           value={winsDisplay}
           scale={scale}
@@ -285,7 +299,7 @@ export const TodaysPuzzleCard = memo(TodaysPuzzleCardComponent);
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: GAME_COLORS.white,
+    backgroundColor: GAME_COLORS.bottomSheet,
     borderColor: GAME_COLORS.border,
     borderRadius: CARD_RADIUS,
     borderWidth: 1,
@@ -317,7 +331,7 @@ const styles = StyleSheet.create({
     minWidth: 0,
   },
   heroEyebrow: {
-    color: GAME_COLORS.secondaryDark,
+    color: GAME_COLORS.primaryForeground,
     fontWeight: '800',
     letterSpacing: -0.2,
   },
@@ -366,7 +380,7 @@ const styles = StyleSheet.create({
   },
   statIconBadge: {
     alignItems: 'center',
-    backgroundColor: GAME_COLORS.white,
+    backgroundColor: GAME_COLORS.input,
     borderRadius: 14,
     height: 32,
     justifyContent: 'center',
@@ -376,17 +390,17 @@ const styles = StyleSheet.create({
     backgroundColor: `${GAME_COLORS.primary}18`,
   },
   statValue: {
-    color: GAME_COLORS.secondaryDark,
+    color: GAME_COLORS.primaryForeground,
     fontVariant: ['tabular-nums'],
     fontWeight: '900',
     letterSpacing: -0.3,
     textAlign: 'center',
   },
   statValueHighlight: {
-    color: GAME_COLORS.primary,
+    color: GAME_COLORS.white,
   },
   statLabel: {
-    color: GAME_COLORS.secondaryLight,
+    color: GAME_COLORS.white,
     fontWeight: '700',
     letterSpacing: 0.3,
     textAlign: 'center',

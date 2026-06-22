@@ -150,7 +150,7 @@ const styles = StyleSheet.create({
   card: {
     alignItems: 'center',
     alignSelf: 'stretch',
-    backgroundColor: GAME_COLORS.white,
+    backgroundColor: GAME_COLORS.bottomSheet,
     borderColor: GAME_COLORS.border,
     borderRadius: CARD_RADIUS,
     borderWidth: 1,
@@ -177,7 +177,7 @@ const styles = StyleSheet.create({
     minWidth: 0,
   },
   title: {
-    color: GAME_COLORS.secondaryDark,
+    color: GAME_COLORS.primaryForeground,
     fontWeight: '800',
     letterSpacing: -0.2,
   },

@@ -44,6 +44,7 @@ interface GameStoreActions {
   pauseGame: () => void;
   resumeGame: () => void;
   restartGame: () => void;
+  resetTodayDaily: () => Promise<void>;
   clearLastResult: () => void;
   persist: () => Promise<void>;
   setElapsedMs: (ms: number) => void;
@@ -345,6 +346,12 @@ export const useGameStore = create<GameStore>((set, get) => ({
   restartGame: () => {
     const state = get();
     get().startNewGame(state.mode, state.mode !== 'practice' ? state.puzzleKey : undefined);
+  },
+
+  resetTodayDaily: async () => {
+    const today = getTodayKey();
+    await puzzleProvider.resetDailyPuzzle(today);
+    get().startNewGame('daily', today);
   },
 
   clearLastResult: () => set({ lastResult: null }),

@@ -23,16 +23,16 @@ interface GameTileProps {
 function getTileColors(state: TileState, revealed: boolean) {
   if (!revealed && state === 'filled') {
     return {
-      backgroundColor: GAME_COLORS.white,
+      backgroundColor: GAME_COLORS.tileEmpty,
       borderColor: GAME_COLORS.tileFilled,
-      textColor: GAME_COLORS.secondaryDark,
+      textColor: GAME_COLORS.primaryForeground,
     };
   }
   if (!revealed) {
     return {
-      backgroundColor: GAME_COLORS.white,
+      backgroundColor: GAME_COLORS.tileEmpty,
       borderColor: GAME_COLORS.tileBorder,
-      textColor: GAME_COLORS.secondaryDark,
+      textColor: GAME_COLORS.primaryForeground,
     };
   }
 
@@ -47,7 +47,7 @@ function getTileColors(state: TileState, revealed: boolean) {
       return {
         backgroundColor: LETTER_STATE_COLORS.misplaced,
         borderColor: LETTER_STATE_COLORS.misplaced,
-        textColor: LETTER_STATE_COLORS.text,
+        textColor: LETTER_STATE_COLORS.hintText,
       };
     case 'incorrect':
       return {
@@ -57,9 +57,9 @@ function getTileColors(state: TileState, revealed: boolean) {
       };
     default:
       return {
-        backgroundColor: GAME_COLORS.white,
+        backgroundColor: GAME_COLORS.tileEmpty,
         borderColor: GAME_COLORS.tileBorder,
-        textColor: GAME_COLORS.secondaryDark,
+        textColor: GAME_COLORS.primaryForeground,
       };
   }
 }

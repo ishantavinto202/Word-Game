@@ -38,9 +38,9 @@ function StatusIcon({
 
   switch (status) {
     case 'won':
-      return <CheckCircle size={size} color={GAME_COLORS.primary} weight="fill" />;
+      return <CheckCircle size={size} color={GAME_COLORS.green} weight="fill" />;
     case 'lost':
-      return <XCircle size={size} color={GAME_COLORS.secondaryLight} weight="fill" />;
+      return <XCircle size={size} color={GAME_COLORS.red} weight="fill" />;
     case 'in_progress':
       return <Clock size={size} color={GAME_COLORS.misplaced} weight="fill" />;
     default:
@@ -187,12 +187,12 @@ const styles = StyleSheet.create({
     minWidth: 0,
   },
   dateTitle: {
-    color: GAME_COLORS.secondaryDark,
+    color: GAME_COLORS.primaryForeground,
     fontWeight: TYPOGRAPHY.sectionTitle.fontWeight,
     letterSpacing: TYPOGRAPHY.sectionTitle.letterSpacing,
   },
   statusHeadline: {
-    color: GAME_COLORS.secondaryDark,
+    color: GAME_COLORS.primaryForeground,
     fontWeight: '700',
     marginTop: 2,
   },
@@ -219,7 +219,7 @@ const styles = StyleSheet.create({
     minWidth: 0,
   },
   emptyTitle: {
-    color: GAME_COLORS.secondaryDark,
+    color: GAME_COLORS.primaryForeground,
     fontWeight: '700',
   },
   emptyBody: {

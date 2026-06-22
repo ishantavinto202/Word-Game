@@ -11,7 +11,13 @@ import { GAME_COLORS } from '../../constants/colors';
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 const PARTICLE_COUNT = 24;
-const COLORS = [GAME_COLORS.primary, '#FFD700', '#FF6B6B', '#4ECDC4', '#FFFFFF'];
+const COLORS = [
+  GAME_COLORS.primary,
+  GAME_COLORS.yellow,
+  GAME_COLORS.green,
+  GAME_COLORS.red,
+  GAME_COLORS.primaryForeground,
+];
 
 interface ParticleProps {
   index: number;
