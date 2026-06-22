@@ -60,9 +60,6 @@ export interface StatisticsData {
 }
 
 export interface SettingsData {
-  soundEnabled: boolean;
-  musicEnabled: boolean;
-  hapticsEnabled: boolean;
   largeTextMode: boolean;
   notificationsEnabled: boolean;
 }

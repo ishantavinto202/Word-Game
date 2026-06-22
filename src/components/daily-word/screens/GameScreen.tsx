@@ -17,7 +17,6 @@ import { VictoryOverlay } from '../components/overlays/VictoryOverlay';
 import { DefeatOverlay } from '../components/overlays/DefeatOverlay';
 import { useGameStore } from '../stores/gameStore';
 import { useGameActions } from '../hooks/useGameActions';
-import { useGameTimer } from '../hooks/useGameTimer';
 import { useDailyWordHydration } from '../hooks/useHydration';
 import { useSettingsStore, selectLargeTextMode } from '../stores/settingsStore';
 import type { GameMode } from '../types';
@@ -56,9 +55,6 @@ function GameScreenComponent() {
       loadOrCreateGame(gameMode, dateKey);
     }
   }, [hydrated, gameMode, dateKey, loadOrCreateGame]);
-
-  const timerActive = status === 'playing';
-  useGameTimer(timerActive);
 
   const handleBack = useCallback(() => {
     router.back();

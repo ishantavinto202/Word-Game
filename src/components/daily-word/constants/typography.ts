@@ -31,7 +31,7 @@ export const CONTAINER_RADIUS = 20;
 export const BUTTON_RADIUS = 14;
 export const CHIP_RADIUS = 12;
 export const BACK_BUTTON_SIZE = 44;
-export const PRIMARY_BUTTON_HEIGHT = 52;
+export const PRIMARY_BUTTON_HEIGHT = 58;
 export const SCREEN_TITLE_SIZE = 30;
 export const SCREEN_HORIZONTAL_PADDING = 24;
 

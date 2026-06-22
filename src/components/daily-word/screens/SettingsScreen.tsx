@@ -1,15 +1,11 @@
 import React, { memo, useCallback } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import * as Haptics from 'expo-haptics';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   ArrowCounterClockwise,
   Bell,
-  MusicNote,
-  SpeakerHigh,
   TextAa,
-  Vibrate,
 } from 'phosphor-react-native';
 import { GAME_COLORS } from '../constants/colors';
 import { LARGE_TEXT_SCALE } from '../constants/config';
@@ -39,14 +35,12 @@ function SettingsScreenComponent() {
 
   const toggle = useCallback(
     (key: keyof typeof settings) => (value: boolean) => {
-      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       updateSetting(key, value);
     },
     [updateSetting],
   );
 
   const handleResetToday = useCallback(async () => {
-    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     await resetTodayDaily();
     router.replace('/daily-word/play?mode=daily');
   }, [resetTodayDaily, router]);
@@ -64,32 +58,6 @@ function SettingsScreenComponent() {
       >
         <SettingsGroup
           scale={scale}
-          audioSection={
-            <>
-              <SettingRow
-                label="Sound"
-                icon={<SpeakerHigh size={iconSize} color={iconColor} weight="regular" />}
-                value={settings.soundEnabled}
-                onValueChange={toggle('soundEnabled')}
-                scale={scale}
-              />
-              <SettingRow
-                label="Music"
-                icon={<MusicNote size={iconSize} color={iconColor} weight="regular" />}
-                value={settings.musicEnabled}
-                onValueChange={toggle('musicEnabled')}
-                scale={scale}
-              />
-              <SettingRow
-                label="Haptics"
-                icon={<Vibrate size={iconSize} color={iconColor} weight="regular" />}
-                value={settings.hapticsEnabled}
-                onValueChange={toggle('hapticsEnabled')}
-                scale={scale}
-                isLast
-              />
-            </>
-          }
           accessibilitySection={
             <SettingRow
               label="Large Text"

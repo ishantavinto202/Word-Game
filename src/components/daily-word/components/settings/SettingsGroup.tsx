@@ -38,23 +38,18 @@ const SettingsSection = memo(function SettingsSection({
 
 interface SettingsGroupProps {
   scale: number;
-  audioSection: React.ReactNode;
   accessibilitySection: React.ReactNode;
   systemSection: React.ReactNode;
 }
 
 function SettingsGroupComponent({
   scale,
-  audioSection,
   accessibilitySection,
   systemSection,
 }: SettingsGroupProps) {
   return (
     <View style={styles.container}>
-      <SettingsSection title="Audio" scale={scale} isFirst>
-        {audioSection}
-      </SettingsSection>
-      <SettingsSection title="Accessibility" scale={scale}>
+      <SettingsSection title="Accessibility" scale={scale} isFirst>
         {accessibilitySection}
       </SettingsSection>
       <SettingsSection title="System" scale={scale}>

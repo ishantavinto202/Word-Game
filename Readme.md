@@ -60,19 +60,18 @@ Practice mode does not affect streaks.
 ```
 src/components/daily-word/
 ├── Header.tsx               # Safe-area header with back, title, timer
-├── assets/audio/          # Game sound effects
 ├── components/
 │   ├── animations/        # Shake, confetti
 │   ├── board/             # GameBoard, GameRow, GameTile
 │   ├── common/            # ModeButton, StatCard, CountdownDisplay
 │   ├── archive/             # ArchiveHeader, ArchiveCalendar, ArchiveCalendarDay, ArchivePuzzleDetailsCard
-│   ├── home/              # HomeHeader, TodaysPuzzleCard, ActionCard, NextPuzzleCountdown
+│   ├── home/              # HomeHeader, TodaysPuzzleCard, ScoresCard, AchievementStat, DailyPuzzleCTA, ActionCard, NextPuzzleCountdown
 │   ├── keyboard/          # GameKeyboard, KeyboardKey
 │   ├── statistics/        # StreakHeroCard, GuessDistributionChart, PlayHistoryTimeline
 │   └── overlays/          # Pause, Victory, Defeat
 ├── constants/             # Colors, config, keyboard layout, storage keys, typography
 ├── data/                  # guessDictionary.json, answerList.json
-├── hooks/                 # useGameActions, useGameTimer, useHydration
+├── hooks/                 # useGameActions, useHydration
 ├── screens/               # Home, Game, Statistics, Settings, Archive
 ├── services/
 │   ├── interfaces/        # IPuzzleProvider, IDictionaryService, future service stubs
@@ -80,7 +79,6 @@ src/components/daily-word/
 │   ├── puzzleService.ts
 │   ├── persistenceService.ts
 │   ├── statisticsService.ts
-│   └── audioService.ts
 ├── stores/                # gameStore, settingsStore, statisticsStore
 ├── types/
 └── utils/                 # evaluateGuess, scoring, dateUtils, keyboardState, board
@@ -121,16 +119,13 @@ Premium grouped settings panel in `components/settings/`:
 | Component | Responsibility |
 |-----------|----------------|
 | `SettingsHeader` | Light header with safe-area spacing, circular back button, centered title |
-| `SettingsGroup` | Single elevated container with Audio, Accessibility, and System sections |
+| `SettingsGroup` | Single elevated container with Accessibility and System sections |
 | `SettingRow` | Icon + label row with custom toggle, separators, and optional helper text |
 | `GameToggle` | Spring-animated brand-purple toggle with subtle glow |
 
-- Sound, Music, Haptics toggles (Audio section)
 - Large Text Mode (Accessibility section; scales board, keyboard, overlays, statistics, results)
 - Notifications row (System section; visually disabled with “Coming soon” until backend is ready)
 - Compact version footer anchors the bottom of the screen
-- Light haptic feedback on toggle changes
-
 All settings persist via AsyncStorage.
 
 ---
@@ -139,8 +134,7 @@ All settings persist via AsyncStorage.
 
 - `React.memo` on board tiles and keyboard keys
 - Zustand selectors per tile/key — no full-board re-renders
-- Timer isolated in `HeaderTimer` inside `Header.tsx` — header shell does not rerender on tick
-- `useGameTimer` updates store without rerendering the screen tree
+- Solve time is computed at game end for statistics and the victory overlay
 - `useCallback` / `useMemo` on handlers and derived values
 - Header uses `useSafeAreaInsets()` for Dynamic Island, notch, and Android status bar spacing
 
@@ -153,8 +147,10 @@ The home screen uses a modular layout in `components/home/` with a shared typogr
 | Component | Responsibility |
 |-----------|----------------|
 | `HomeHeader` | Game-branded title, subtitle, Stats/Settings icon buttons |
-| `TodaysPuzzleCard` | Hero daily card with status badge, achievement stats, CTA, countdown |
-| `NextPuzzleCountdown` | Premium next-puzzle event timer (isolated rerenders on tick) |
+| `TodaysPuzzleCard` | Daily puzzle card with status badge and description |
+| `ScoresCard` | Separate scores card with Streak, Best, and Wins stat tiles |
+| `AchievementStat` | Shared stat tile used by `ScoresCard` |
+| `DailyPuzzleCTA` | Sticky bottom primary action (Play / Continue / Completed Today) |
 | `ActionCard` | Large game mode cards for Practice and Archive |
 
 ---
@@ -185,7 +181,8 @@ Card styling: 24px radius, 24px padding, subtle shadow, 8/16/24 spacing system. 
 
 Performance:
 
-- `NextPuzzleCountdown` is memoized and self-contained — timer ticks do not rerender header, hero card, or action cards
+- `NextPuzzleCountdown` is memoized and self-contained — timer ticks do not rerender header, hero card, or sticky CTA
+- `DailyPuzzleCTA` is pinned above the safe area; scroll content includes bottom padding so it never overlaps the button
 - All home subcomponents use `React.memo` with stable callback props from `HomeScreen`
 - Tab navigator header hidden to eliminate duplicate "Daily Word" title
 
@@ -212,8 +209,7 @@ Safe area handling:
 Performance:
 
 - `Header` is memoized and only receives stable `title` / `onBack` props
-- `HeaderTimer` is a separate memoized child subscribed only to `elapsedMs`
-- Board, keyboard, and timer ticks do not rerender the header shell
+- Board and keyboard do not rerender the header shell
 
 ---
 
@@ -247,7 +243,7 @@ Interfaces prepared (no backend required today):
 - NativeWind 4
 - Zustand 5
 - Reanimated 3
-- expo-haptics, expo-audio
+- expo-haptics
 - phosphor-react-native
 - date-fns
 - TypeScript 5.8
@@ -405,8 +401,7 @@ Centralized in `LETTER_STATE_COLORS` within `constants/colors.ts`.
 - Scoring, statistics, streak tracking
 - Custom keyboard with state feedback
 - Pause / Victory / Defeat overlays
-- Settings (sound, haptics, large text)
-- Audio feedback and haptics
+- Settings (large text)
 - Tile flip, shake, confetti animations
 - Future service abstraction interfaces
 # Word-Game

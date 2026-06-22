@@ -1,88 +1,27 @@
 import {
-  CheckCircle,
-  Clock,
-  Fire,
-  Lightning,
-  Play,
-  PuzzlePiece,
-  Trophy,
+    CheckCircle,
+    Clock,
+    PuzzlePiece,
 } from 'phosphor-react-native';
-import React, { memo, useCallback, useMemo } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import React, { memo, useMemo } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
 import { GAME_COLORS } from '../../constants/colors';
 import { LARGE_TEXT_SCALE } from '../../constants/config';
 import {
-  BUTTON_RADIUS,
-  CARD_ELEVATION,
-  CARD_RADIUS,
-  CHIP_RADIUS,
-  PRIMARY_BUTTON_HEIGHT,
-  SPACING,
-  TYPOGRAPHY,
+    CARD_ELEVATION,
+    CARD_RADIUS,
+    CHIP_RADIUS,
+    SPACING,
+    TYPOGRAPHY,
 } from '../../constants/typography';
 import { selectLargeTextMode, useSettingsStore } from '../../stores/settingsStore';
-import { NextPuzzleCountdown } from './NextPuzzleCountdown';
 
 type DailyStatus = 'completed' | 'in_progress' | 'ready';
 
 interface TodaysPuzzleCardProps {
   dailyCompleted: boolean;
   dailyInProgress: boolean;
-  currentStreak: number;
-  bestStreak: number;
-  gamesWon: number;
-  gamesPlayed: number;
-  onPressDaily: () => void;
 }
-
-interface AchievementStatProps {
-  icon: React.ReactNode;
-  label: string;
-  value: string;
-  scale: number;
-  highlight?: boolean;
-}
-
-function AchievementStatComponent({
-  icon,
-  label,
-  value,
-  scale,
-  highlight = false,
-}: AchievementStatProps) {
-  return (
-    <View style={[styles.statCard, highlight && styles.statCardHighlight]}>
-      <View style={[styles.statIconBadge, highlight && styles.statIconBadgeHighlight]}>
-        {icon}
-      </View>
-      <Text
-        style={[
-          styles.statValue,
-          {
-            fontSize: TYPOGRAPHY.sectionTitle.fontSize * scale * 1.05,
-          },
-          highlight && styles.statValueHighlight,
-        ]}
-        numberOfLines={1}
-      >
-        {value}
-      </Text>
-      <Text
-        style={[
-          styles.statLabel,
-          {
-            fontSize: TYPOGRAPHY.caption.fontSize * scale * 0.82,
-          },
-        ]}
-        numberOfLines={1}
-      >
-        {label}
-      </Text>
-    </View>
-  );
-}
-
-const AchievementStat = memo(AchievementStatComponent);
 
 interface StatusBadgeProps {
   status: DailyStatus;
@@ -152,18 +91,9 @@ const StatusBadge = memo(StatusBadgeComponent);
 function TodaysPuzzleCardComponent({
   dailyCompleted,
   dailyInProgress,
-  currentStreak,
-  bestStreak,
-  gamesWon,
-  gamesPlayed,
-  onPressDaily,
 }: TodaysPuzzleCardProps) {
   const largeText = useSettingsStore(selectLargeTextMode);
   const scale = largeText ? LARGE_TEXT_SCALE : 1;
-
-  const handlePress = useCallback(() => {
-    onPressDaily();
-  }, [onPressDaily]);
 
   const dailyStatus: DailyStatus = useMemo(() => {
     if (dailyCompleted) return 'completed';
@@ -180,21 +110,6 @@ function TodaysPuzzleCardComponent({
     }
     return 'One puzzle. Six guesses. Can you solve today\u2019s word?';
   }, [dailyCompleted, dailyInProgress]);
-
-  const buttonLabel = useMemo(() => {
-    if (dailyCompleted) return 'Completed Today';
-    if (dailyInProgress) return 'Continue Daily Puzzle';
-    return 'Play Daily Puzzle';
-  }, [dailyCompleted, dailyInProgress]);
-
-  const iconSize = 20 * scale;
-
-  const winsDisplay = useMemo(
-    () => `${gamesWon} / ${gamesPlayed}`,
-    [gamesWon, gamesPlayed],
-  );
-
-  const streakHighlight = currentStreak > 0;
 
   return (
     <View style={styles.card}>
@@ -229,68 +144,6 @@ function TodaysPuzzleCardComponent({
       >
         {description}
       </Text>
-
-      <View style={styles.statsRow}>
-        <AchievementStat
-          icon={<Fire size={iconSize} color={GAME_COLORS.white} weight="fill" />}
-          label="Streak"
-          value={String(currentStreak)}
-          scale={scale}
-          highlight={streakHighlight}
-        />
-        <AchievementStat
-          icon={<Trophy size={iconSize} color={GAME_COLORS.white} weight="fill" />}
-          label="Best"
-          value={String(bestStreak)}
-          scale={scale}
-          highlight={bestStreak > 0}
-        />
-        <AchievementStat
-          icon={<Lightning size={iconSize} color={GAME_COLORS.white} weight="fill" />}
-          label="Wins"
-          value={winsDisplay}
-          scale={scale}
-          highlight={gamesWon > 0}
-        />
-      </View>
-
-      <Pressable
-        onPress={handlePress}
-        disabled={dailyCompleted}
-        accessibilityRole="button"
-        accessibilityLabel={buttonLabel}
-        accessibilityState={{ disabled: dailyCompleted }}
-        style={({ pressed }) => [
-          styles.primaryButton,
-          pressed && !dailyCompleted && styles.primaryButtonPressed,
-        ]}
-      >
-        <View
-          style={[
-            styles.primaryButtonContent,
-            dailyCompleted && styles.primaryButtonContentDisabled,
-          ]}
-        >
-          <Play
-            size={20 * scale}
-            color={dailyCompleted ? GAME_COLORS.secondaryLight : GAME_COLORS.white}
-            weight="fill"
-          />
-          <Text
-            style={[
-              styles.primaryButtonText,
-              dailyCompleted && styles.primaryButtonTextDisabled,
-              {
-                fontSize: TYPOGRAPHY.body.fontSize * scale,
-              },
-            ]}
-          >
-            {buttonLabel}
-          </Text>
-        </View>
-      </Pressable>
-
-      {dailyCompleted && <NextPuzzleCountdown />}
     </View>
   );
 }
@@ -354,82 +207,5 @@ const styles = StyleSheet.create({
     color: GAME_COLORS.secondaryLight,
     fontWeight: TYPOGRAPHY.body.fontWeight,
     lineHeight: 22,
-    marginBottom: SPACING.sm,
-  },
-  statsRow: {
-    flexDirection: 'row',
-    gap: SPACING.xs,
-    marginBottom: SPACING.sm,
-  },
-  statCard: {
-    alignItems: 'center',
-    backgroundColor: GAME_COLORS.surface,
-    borderColor: GAME_COLORS.border,
-    borderRadius: CHIP_RADIUS,
-    borderWidth: 1,
-    flex: 1,
-    gap: 4,
-    minWidth: 0,
-    paddingBottom: SPACING.xs,
-    paddingHorizontal: 6,
-    paddingTop: SPACING.xs,
-  },
-  statCardHighlight: {
-    backgroundColor: `${GAME_COLORS.primary}0A`,
-    borderColor: `${GAME_COLORS.primary}33`,
-  },
-  statIconBadge: {
-    alignItems: 'center',
-    backgroundColor: GAME_COLORS.input,
-    borderRadius: 14,
-    height: 32,
-    justifyContent: 'center',
-    width: 32,
-  },
-  statIconBadgeHighlight: {
-    backgroundColor: `${GAME_COLORS.primary}18`,
-  },
-  statValue: {
-    color: GAME_COLORS.primaryForeground,
-    fontVariant: ['tabular-nums'],
-    fontWeight: '900',
-    letterSpacing: -0.3,
-    textAlign: 'center',
-  },
-  statValueHighlight: {
-    color: GAME_COLORS.white,
-  },
-  statLabel: {
-    color: GAME_COLORS.white,
-    fontWeight: '700',
-    letterSpacing: 0.3,
-    textAlign: 'center',
-    textTransform: 'uppercase',
-  },
-  primaryButton: {
-    width: '100%',
-  },
-  primaryButtonContent: {
-    alignItems: 'center',
-    backgroundColor: GAME_COLORS.primary,
-    borderRadius: BUTTON_RADIUS,
-    flexDirection: 'row',
-    gap: SPACING.xs,
-    height: PRIMARY_BUTTON_HEIGHT,
-    justifyContent: 'center',
-  },
-  primaryButtonContentDisabled: {
-    backgroundColor: GAME_COLORS.surfaceStrong,
-  },
-  primaryButtonPressed: {
-    opacity: 0.88,
-  },
-  primaryButtonText: {
-    color: GAME_COLORS.white,
-    fontWeight: '800',
-    letterSpacing: 0.2,
-  },
-  primaryButtonTextDisabled: {
-    color: GAME_COLORS.secondaryLight,
   },
 });

@@ -6,9 +6,6 @@ import { normalizeStatisticsData } from '../utils/statisticsUtils';
 const DEFAULT_STATISTICS: StatisticsData = normalizeStatisticsData({});
 
 const DEFAULT_SETTINGS: SettingsData = {
-  soundEnabled: true,
-  musicEnabled: true,
-  hapticsEnabled: true,
   largeTextMode: false,
   notificationsEnabled: false,
 };

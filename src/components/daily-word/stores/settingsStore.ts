@@ -5,7 +5,6 @@ import {
   DEFAULT_SETTINGS,
 } from '../services/persistenceService';
 import type { SettingsData } from '../types';
-import { audioService } from '../services/audioService';
 
 interface SettingsStoreState {
   settings: SettingsData;
@@ -25,15 +24,11 @@ export const useSettingsStore = create<SettingsStore>((set, get) => ({
 
   hydrate: async () => {
     const settings = await loadSettings();
-    audioService.setSoundEnabled(settings.soundEnabled);
     set({ settings, hydrated: true });
   },
 
   updateSetting: async (key, value) => {
     const settings = { ...get().settings, [key]: value };
-    if (key === 'soundEnabled') {
-      audioService.setSoundEnabled(value as boolean);
-    }
     await saveSettings(settings);
     set({ settings });
   },

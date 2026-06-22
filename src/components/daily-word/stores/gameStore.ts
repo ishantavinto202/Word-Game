@@ -13,9 +13,7 @@ import {
 } from '../services/persistenceService';
 import { puzzleProvider } from '../services/puzzleService';
 import { statisticsService } from '../services/statisticsService';
-import { audioService } from '../services/audioService';
 import { getTodayKey } from '../utils/dateUtils';
-import { useSettingsStore } from './settingsStore';
 import { useStatisticsStore } from './statisticsStore';
 import type {
   GameMode,
@@ -191,7 +189,6 @@ export const useGameStore = create<GameStore>((set, get) => ({
       rows,
       currentCol: state.currentCol + 1,
     });
-    audioService.play('keypress');
     get().triggerHaptic('light');
     get().persist();
   },
@@ -210,7 +207,6 @@ export const useGameStore = create<GameStore>((set, get) => ({
       rows,
       currentCol: newCol,
     });
-    audioService.play('keypress');
     get().triggerHaptic('light');
     get().persist();
   },
@@ -223,14 +219,12 @@ export const useGameStore = create<GameStore>((set, get) => ({
     const guess = buildCurrentGuess(state.rows, state.currentRow);
     if (!dictionaryService.isValidWord(guess)) {
       set({ shakingRow: state.currentRow });
-      audioService.play('invalid');
       get().triggerHaptic('error');
       setTimeout(() => set({ shakingRow: null }), SHAKE_DURATION_MS);
       return;
     }
 
     set({ isSubmitting: true });
-    audioService.play('submit');
     get().triggerHaptic('medium');
 
     const evaluation = evaluateGuess(guess, state.answer);
@@ -297,10 +291,8 @@ export const useGameStore = create<GameStore>((set, get) => ({
           set({ lastResult: result });
 
           if (won) {
-            audioService.playVictorySequence();
             get().triggerHaptic('success');
           } else {
-            audioService.play('defeat');
             get().triggerHaptic('error');
           }
 
@@ -393,8 +385,6 @@ export const useGameStore = create<GameStore>((set, get) => ({
   setElapsedMs: (ms) => set({ elapsedMs: ms }),
 
   triggerHaptic: (type) => {
-    if (!useSettingsStore.getState().settings.hapticsEnabled) return;
-
     if (type === 'light') {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     } else if (type === 'medium') {

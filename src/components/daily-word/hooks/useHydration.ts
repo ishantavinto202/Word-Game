@@ -1,5 +1,4 @@
 import { useEffect } from 'react';
-import { audioService } from '../services/audioService';
 import { useSettingsStore } from '../stores/settingsStore';
 import { useStatisticsStore } from '../stores/statisticsStore';
 
@@ -12,7 +11,6 @@ export function useDailyWordHydration() {
   useEffect(() => {
     hydrateSettings();
     hydrateStats();
-    audioService.preload();
   }, [hydrateSettings, hydrateStats]);
 
   return settingsHydrated && statsHydrated;

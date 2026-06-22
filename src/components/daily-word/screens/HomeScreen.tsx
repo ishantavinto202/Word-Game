@@ -1,28 +1,27 @@
 import { useRouter } from 'expo-router';
 import { useFocusEffect } from '@react-navigation/native';
-import { CalendarBlank, DiceFive } from 'phosphor-react-native';
 import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
-import { ActionCard } from '../components/home/ActionCard';
+import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { DailyPuzzleCTA } from '../components/home/DailyPuzzleCTA';
 import { HomeHeader } from '../components/home/HomeHeader';
+import { NextPuzzleCountdown } from '../components/home/NextPuzzleCountdown';
+import { ScoresCard } from '../components/home/ScoresCard';
 import { TodaysPuzzleCard } from '../components/home/TodaysPuzzleCard';
 import { GAME_COLORS } from '../constants/colors';
-import { LARGE_TEXT_SCALE } from '../constants/config';
 import { STORAGE_KEYS } from '../constants/storageKeys';
-import { SCREEN_HORIZONTAL_PADDING, SPACING, TYPOGRAPHY } from '../constants/typography';
+import { SCREEN_HORIZONTAL_PADDING, SPACING, PRIMARY_BUTTON_HEIGHT } from '../constants/typography';
 import { useDailyWordHydration } from '../hooks/useHydration';
 import { loadGameSession } from '../services/persistenceService';
 import { puzzleProvider } from '../services/puzzleService';
 import { selectStatistics, useStatisticsStore } from '../stores/statisticsStore';
-import { selectLargeTextMode, useSettingsStore } from '../stores/settingsStore';
 import { getTodayKey } from '../utils/dateUtils';
 
 function HomeScreenComponent() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const hydrated = useDailyWordHydration();
   const statistics = useStatisticsStore(selectStatistics);
-  const largeText = useSettingsStore(selectLargeTextMode);
-  const scale = largeText ? LARGE_TEXT_SCALE : 1;
   const [dailyCompleted, setDailyCompleted] = useState(false);
   const [dailyInProgress, setDailyInProgress] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -56,14 +55,6 @@ function HomeScreenComponent() {
     router.push('/daily-word/play?mode=daily');
   }, [router]);
 
-  const goToPractice = useCallback(() => {
-    router.push('/daily-word/play?mode=practice');
-  }, [router]);
-
-  const goToArchive = useCallback(() => {
-    router.push('/daily-word/archive');
-  }, [router]);
-
   const goToStatistics = useCallback(() => {
     router.push('/daily-word/statistics');
   }, [router]);
@@ -79,6 +70,16 @@ function HomeScreenComponent() {
     return 'Keep your streak alive.';
   }, [dailyCompleted]);
 
+  const scrollBottomPadding = useMemo(
+    () => PRIMARY_BUTTON_HEIGHT + SPACING.sm * 2 + insets.bottom,
+    [insets.bottom],
+  );
+
+  const ctaBottomPadding = useMemo(
+    () => insets.bottom + SPACING.sm,
+    [insets.bottom],
+  );
+
   if (!hydrated || loading) {
     return (
       <View style={styles.loading}>
@@ -89,51 +90,40 @@ function HomeScreenComponent() {
 
   return (
     <View style={styles.screen}>
-      <View style={styles.container}>
-        <HomeHeader
-          subtitle={subtitle}
-          onStatistics={goToStatistics}
-          onSettings={goToSettings}
-        />
+      <ScrollView
+        style={styles.scrollView}
+        contentContainerStyle={[styles.scrollContent, { paddingBottom: scrollBottomPadding }]}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.container}>
+          <HomeHeader
+            subtitle={subtitle}
+            onStatistics={goToStatistics}
+            onSettings={goToSettings}
+          />
 
-        <TodaysPuzzleCard
+          <TodaysPuzzleCard
+            dailyCompleted={dailyCompleted}
+            dailyInProgress={dailyInProgress}
+          />
+
+          <ScoresCard
+            currentStreak={statistics.currentStreak}
+            bestStreak={statistics.bestStreak}
+            gamesWon={statistics.gamesWon}
+            gamesPlayed={statistics.gamesPlayed}
+          />
+
+          {dailyCompleted && <NextPuzzleCountdown />}
+        </View>
+      </ScrollView>
+
+      <View style={[styles.ctaContainer, { paddingBottom: ctaBottomPadding }]}>
+        <DailyPuzzleCTA
           dailyCompleted={dailyCompleted}
           dailyInProgress={dailyInProgress}
-          currentStreak={statistics.currentStreak}
-          bestStreak={statistics.bestStreak}
-          gamesWon={statistics.gamesWon}
-          gamesPlayed={statistics.gamesPlayed}
-          onPressDaily={goToDaily}
+          onPress={goToDaily}
         />
-
-        <View style={styles.modesSection}>
-          <Text
-            style={[
-              styles.sectionLabel,
-              {
-                fontSize: TYPOGRAPHY.caption.fontSize * scale,
-              },
-            ]}
-          >
-            Game Modes
-          </Text>
-          <View style={styles.actionRow}>
-            <ActionCard
-              title="Practice Mode"
-              subtitle=""
-              icon={DiceFive}
-              onPress={goToPractice}
-              variant="button"
-            />
-            <ActionCard
-              title="Archive Mode"
-              subtitle=""
-              icon={CalendarBlank}
-              onPress={goToArchive}
-              variant="button"
-            />
-          </View>
-        </View>
       </View>
     </View>
   );
@@ -152,24 +142,18 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
   },
-  container: {
+  scrollView: {
     flex: 1,
-    paddingBottom: SPACING.sm,
+  },
+  scrollContent: {
+    flexGrow: 1,
+  },
+  container: {
     paddingHorizontal: SCREEN_HORIZONTAL_PADDING,
   },
-  modesSection: {
-    gap: SPACING.xs,
-    marginTop: SPACING.md,
-  },
-  sectionLabel: {
-    color: GAME_COLORS.secondaryLight,
-    fontWeight: '800',
-    letterSpacing: 0.8,
-    textTransform: 'uppercase',
-  },
-  actionRow: {
-    alignSelf: 'stretch',
-    gap: SPACING.xs,
-    width: '100%',
+  ctaContainer: {
+    backgroundColor: GAME_COLORS.background,
+    paddingHorizontal: SCREEN_HORIZONTAL_PADDING,
+    paddingTop: SPACING.sm,
   },
 });
