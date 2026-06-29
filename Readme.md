@@ -148,8 +148,8 @@ The home screen uses a modular layout in `components/home/` with a shared typogr
 |-----------|----------------|
 | `HomeHeader` | Game-branded title, subtitle, Stats/Settings icon buttons |
 | `TodaysPuzzleCard` | Daily puzzle card with status badge and description |
-| `ScoresCard` | Separate scores card with Streak, Best, and Wins stat tiles |
-| `AchievementStat` | Shared stat tile used by `ScoresCard` |
+| `ScoresCard` | Two-panel dashboard: Progress (Streak + Best) and Wins |
+| `AchievementStat` | Shared stat metric with tile and embedded variants |
 | `DailyPuzzleCTA` | Sticky bottom primary action (Play / Continue / Completed Today) |
 | `ActionCard` | Large game mode cards for Practice and Archive |
 

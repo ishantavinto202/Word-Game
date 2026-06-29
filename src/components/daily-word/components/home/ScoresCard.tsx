@@ -19,6 +19,9 @@ interface ScoresCardProps {
   gamesPlayed: number;
 }
 
+const PROGRESS_FLEX = 13;
+const WINS_FLEX = 7;
+
 function ScoresCardComponent({
   currentStreak,
   bestStreak,
@@ -29,6 +32,7 @@ function ScoresCardComponent({
   const scale = largeText ? LARGE_TEXT_SCALE : 1;
 
   const iconSize = 20 * scale;
+  const winsIconSize = 22 * scale;
 
   const winsDisplay = useMemo(
     () => `${gamesWon} / ${gamesPlayed}`,
@@ -36,49 +40,59 @@ function ScoresCardComponent({
   );
 
   const streakHighlight = currentStreak > 0;
+  const bestHighlight = bestStreak > 0;
+  const winsHighlight = gamesWon > 0;
+
+  const panelTitleStyle = useMemo(
+    () => [
+      styles.panelTitle,
+      {
+        fontSize: TYPOGRAPHY.caption.fontSize * scale * 0.85,
+      },
+    ],
+    [scale],
+  );
 
   return (
-    <View style={styles.card}>
-      <View style={styles.heroHeader}>
-        <View style={styles.heroTitleRow}>
-          <View style={styles.heroIconBadge}>
-            <Trophy size={22 * scale} color={GAME_COLORS.white} weight="fill" />
+    <View style={styles.section}>
+      <View style={styles.dashboardRow}>
+        <View style={[styles.panel, styles.progressPanel]}>
+          <Text style={panelTitleStyle}>Progress</Text>
+          <View style={styles.progressContent}>
+            <AchievementStat
+              variant="embedded"
+              icon={<Fire size={iconSize} color={GAME_COLORS.white} weight="fill" />}
+              label="Streak"
+              value={String(currentStreak)}
+              scale={scale}
+              highlight={streakHighlight}
+            />
+            <View style={styles.divider} />
+            <AchievementStat
+              variant="embedded"
+              icon={<Trophy size={iconSize} color={GAME_COLORS.white} weight="fill" />}
+              label="Best"
+              value={String(bestStreak)}
+              scale={scale}
+              highlight={bestHighlight}
+            />
           </View>
-          <Text
-            style={[
-              styles.heroTitle,
-              {
-                fontSize: TYPOGRAPHY.caption.fontSize * scale,
-              },
-            ]}
-          >
-            Scores
-          </Text>
         </View>
-      </View>
 
-      <View style={styles.statsRow}>
-        <AchievementStat
-          icon={<Fire size={iconSize} color={GAME_COLORS.white} weight="fill" />}
-          label="Streak"
-          value={String(currentStreak)}
-          scale={scale}
-          highlight={streakHighlight}
-        />
-        <AchievementStat
-          icon={<Trophy size={iconSize} color={GAME_COLORS.white} weight="fill" />}
-          label="Best"
-          value={String(bestStreak)}
-          scale={scale}
-          highlight={bestStreak > 0}
-        />
-        <AchievementStat
-          icon={<Lightning size={iconSize} color={GAME_COLORS.white} weight="fill" />}
-          label="Wins"
-          value={winsDisplay}
-          scale={scale}
-          highlight={gamesWon > 0}
-        />
+        <View style={[styles.panel, styles.winsPanel]}>
+          <Text style={panelTitleStyle}>Wins</Text>
+          <View style={styles.winsContent}>
+            <AchievementStat
+              variant="embedded"
+              prominent
+              icon={<Lightning size={winsIconSize} color={GAME_COLORS.white} weight="fill" />}
+              label="Wins"
+              value={winsDisplay}
+              scale={scale}
+              highlight={winsHighlight}
+            />
+          </View>
+        </View>
       </View>
     </View>
   );
@@ -87,41 +101,55 @@ function ScoresCardComponent({
 export const ScoresCard = memo(ScoresCardComponent);
 
 const styles = StyleSheet.create({
-  card: {
+  section: {
+    marginTop: SPACING.sm,
+  },
+  dashboardRow: {
+    alignItems: 'stretch',
+    flexDirection: 'row',
+    gap: SPACING.xs,
+  },
+  panel: {
     backgroundColor: GAME_COLORS.bottomSheet,
     borderColor: GAME_COLORS.border,
     borderRadius: CARD_RADIUS,
     borderWidth: 1,
-    marginTop: SPACING.sm,
+    minHeight: 132,
     overflow: 'hidden',
-    paddingBottom: SPACING.sm,
-    paddingHorizontal: SPACING.sm,
+    paddingBottom: SPACING.xs,
+    paddingHorizontal: SPACING.xs,
     paddingTop: SPACING.sm,
     ...CARD_ELEVATION,
   },
-  heroHeader: {
-    marginBottom: SPACING.sm,
+  progressPanel: {
+    flex: PROGRESS_FLEX,
   },
-  heroTitleRow: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: SPACING.sm,
+  winsPanel: {
+    flex: WINS_FLEX,
   },
-  heroIconBadge: {
-    alignItems: 'center',
-    backgroundColor: `${GAME_COLORS.primary}14`,
-    borderRadius: 16,
-    height: 52,
-    justifyContent: 'center',
-    width: 52,
-  },
-  heroTitle: {
-    color: GAME_COLORS.primaryForeground,
+  panelTitle: {
+    color: GAME_COLORS.secondaryLight,
     fontWeight: '800',
-    letterSpacing: -0.2,
+    letterSpacing: 0.8,
+    marginBottom: SPACING.xs,
+    paddingHorizontal: 4,
+    textTransform: 'uppercase',
   },
-  statsRow: {
+  progressContent: {
+    alignItems: 'stretch',
+    flex: 1,
     flexDirection: 'row',
-    gap: SPACING.xs,
+  },
+  divider: {
+    alignSelf: 'center',
+    backgroundColor: GAME_COLORS.border,
+    height: '62%',
+    opacity: 0.65,
+    width: StyleSheet.hairlineWidth,
+  },
+  winsContent: {
+    alignItems: 'center',
+    flex: 1,
+    justifyContent: 'center',
   },
 });

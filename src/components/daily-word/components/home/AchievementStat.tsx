@@ -9,6 +9,8 @@ interface AchievementStatProps {
   value: string;
   scale: number;
   highlight?: boolean;
+  variant?: 'tile' | 'embedded';
+  prominent?: boolean;
 }
 
 function AchievementStatComponent({
@@ -17,17 +19,40 @@ function AchievementStatComponent({
   value,
   scale,
   highlight = false,
+  variant = 'tile',
+  prominent = false,
 }: AchievementStatProps) {
+  const isEmbedded = variant === 'embedded';
+  const valueScale = prominent ? 1.28 : 1.05;
+  const iconBadgeSize = prominent ? 36 : 32;
+  const iconBadgeRadius = prominent ? 16 : 14;
+
   return (
-    <View style={[styles.statCard, highlight && styles.statCardHighlight]}>
-      <View style={[styles.statIconBadge, highlight && styles.statIconBadgeHighlight]}>
+    <View
+      style={[
+        isEmbedded ? styles.embeddedStat : styles.statCard,
+        !isEmbedded && highlight && styles.statCardHighlight,
+      ]}
+    >
+      <View
+        style={[
+          styles.statIconBadge,
+          {
+            borderRadius: iconBadgeRadius,
+            height: iconBadgeSize,
+            width: iconBadgeSize,
+          },
+          highlight && styles.statIconBadgeHighlight,
+        ]}
+      >
         {icon}
       </View>
       <Text
         style={[
           styles.statValue,
+          prominent && styles.statValueProminent,
           {
-            fontSize: TYPOGRAPHY.sectionTitle.fontSize * scale * 1.05,
+            fontSize: TYPOGRAPHY.sectionTitle.fontSize * scale * valueScale,
           },
           highlight && styles.statValueHighlight,
         ]}
@@ -66,6 +91,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
     paddingTop: SPACING.xs,
   },
+  embeddedStat: {
+    alignItems: 'center',
+    flex: 1,
+    gap: 4,
+    justifyContent: 'center',
+    minWidth: 0,
+    paddingVertical: SPACING.xs,
+  },
   statCardHighlight: {
     backgroundColor: `${GAME_COLORS.primary}0A`,
     borderColor: `${GAME_COLORS.primary}33`,
@@ -73,10 +106,7 @@ const styles = StyleSheet.create({
   statIconBadge: {
     alignItems: 'center',
     backgroundColor: GAME_COLORS.input,
-    borderRadius: 14,
-    height: 32,
     justifyContent: 'center',
-    width: 32,
   },
   statIconBadgeHighlight: {
     backgroundColor: `${GAME_COLORS.primary}18`,
@@ -88,11 +118,14 @@ const styles = StyleSheet.create({
     letterSpacing: -0.3,
     textAlign: 'center',
   },
+  statValueProminent: {
+    letterSpacing: -0.4,
+  },
   statValueHighlight: {
     color: GAME_COLORS.white,
   },
   statLabel: {
-    color: GAME_COLORS.white,
+    color: GAME_COLORS.secondaryLight,
     fontWeight: '700',
     letterSpacing: 0.3,
     textAlign: 'center',
