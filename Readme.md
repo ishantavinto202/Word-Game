@@ -1,6 +1,12 @@
-# Daily Word Challenge
+# Daily Word Challenge (Word Nerd)
 
 A production-ready Wordle-style mobile word puzzle built with Expo, React Native, Expo Router, NativeWind, and Zustand.
+
+## Documentation
+
+Full project documentation: **[docs/README.md](./docs/README.md)** — modular sections for maintenance.
+
+**Single-file edition:** **[docs/WORD-NERD-COMPLETE.md](./docs/WORD-NERD-COMPLETE.md)** — everything combined in one document.
 
 ## Requirements
 
