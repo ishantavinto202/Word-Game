@@ -7,6 +7,7 @@ import { DailyPuzzleCTA } from '../components/home/DailyPuzzleCTA';
 import { HomeHeader } from '../components/home/HomeHeader';
 import { NextPuzzleCountdown } from '../components/home/NextPuzzleCountdown';
 import { ScoresCard } from '../components/home/ScoresCard';
+import { TestingCard } from '../components/home/TestingCard';
 import { TodaysPuzzleCard } from '../components/home/TodaysPuzzleCard';
 import { GAME_COLORS } from '../constants/colors';
 import { STORAGE_KEYS } from '../constants/storageKeys';
@@ -15,6 +16,8 @@ import { useDailyWordHydration } from '../hooks/useHydration';
 import { loadGameSession } from '../services/persistenceService';
 import { puzzleProvider } from '../services/puzzleService';
 import { selectStatistics, useStatisticsStore } from '../stores/statisticsStore';
+import { selectUnlimitedDailyPlays, useSettingsStore } from '../stores/settingsStore';
+import { useGameStore } from '../stores/gameStore';
 import { getTodayKey } from '../utils/dateUtils';
 import {
   getSessionGuessCount,
@@ -27,6 +30,8 @@ function HomeScreenComponent() {
   const insets = useSafeAreaInsets();
   const hydrated = useDailyWordHydration();
   const statistics = useStatisticsStore(selectStatistics);
+  const unlimitedDailyPlays = useSettingsStore(selectUnlimitedDailyPlays);
+  const replayUnlimitedDaily = useGameStore((s) => s.replayUnlimitedDaily);
   const [dailyCompleted, setDailyCompleted] = useState(false);
   const [dailyInProgress, setDailyInProgress] = useState(false);
   const [dailyGuessCount, setDailyGuessCount] = useState(0);
@@ -50,7 +55,7 @@ function HomeScreenComponent() {
     if (hydrated) {
       void refreshDailyStatus();
     }
-  }, [hydrated, refreshDailyStatus]);
+  }, [hydrated, refreshDailyStatus, unlimitedDailyPlays]);
 
   useFocusEffect(
     useCallback(() => {
@@ -64,6 +69,15 @@ function HomeScreenComponent() {
     router.push('/daily-word/play?mode=daily');
   }, [router]);
 
+  const handleDailyCTA = useCallback(async () => {
+    if (unlimitedDailyPlays && dailyCompleted) {
+      await replayUnlimitedDaily();
+      router.push('/daily-word/play?mode=daily');
+      return;
+    }
+    goToDaily();
+  }, [unlimitedDailyPlays, dailyCompleted, replayUnlimitedDaily, router, goToDaily]);
+
   const goToStatistics = useCallback(() => {
     router.push('/daily-word/statistics');
   }, [router]);
@@ -73,11 +87,14 @@ function HomeScreenComponent() {
   }, [router]);
 
   const subtitle = useMemo(() => {
+    if (dailyCompleted && unlimitedDailyPlays) {
+      return 'Ready for another round.';
+    }
     if (dailyCompleted) {
       return 'Great work today.';
     }
     return 'Keep your streak alive.';
-  }, [dailyCompleted]);
+  }, [dailyCompleted, unlimitedDailyPlays]);
 
   const scrollBottomPadding = useMemo(
     () => PRIMARY_BUTTON_HEIGHT + SPACING.sm * 2 + insets.bottom,
@@ -115,6 +132,7 @@ function HomeScreenComponent() {
             dailyCompleted={dailyCompleted}
             dailyInProgress={dailyInProgress}
             guessCount={dailyGuessCount}
+            unlimitedDailyPlays={unlimitedDailyPlays}
           />
 
           <ScoresCard
@@ -124,7 +142,9 @@ function HomeScreenComponent() {
             gamesPlayed={statistics.gamesPlayed}
           />
 
-          {dailyCompleted && <NextPuzzleCountdown />}
+          <TestingCard />
+
+          {dailyCompleted && !unlimitedDailyPlays && <NextPuzzleCountdown />}
         </View>
       </ScrollView>
 
@@ -132,7 +152,8 @@ function HomeScreenComponent() {
         <DailyPuzzleCTA
           dailyCompleted={dailyCompleted}
           dailyInProgress={dailyInProgress}
-          onPress={goToDaily}
+          unlimitedDailyPlays={unlimitedDailyPlays}
+          onPress={handleDailyCTA}
         />
       </View>
     </View>

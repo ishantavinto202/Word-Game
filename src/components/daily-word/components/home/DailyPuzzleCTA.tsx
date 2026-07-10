@@ -14,12 +14,14 @@ import { selectLargeTextMode, useSettingsStore } from '../../stores/settingsStor
 interface DailyPuzzleCTAProps {
   dailyCompleted: boolean;
   dailyInProgress: boolean;
+  unlimitedDailyPlays: boolean;
   onPress: () => void;
 }
 
 function DailyPuzzleCTAComponent({
   dailyCompleted,
   dailyInProgress,
+  unlimitedDailyPlays,
   onPress,
 }: DailyPuzzleCTAProps) {
   const largeText = useSettingsStore(selectLargeTextMode);
@@ -29,39 +31,42 @@ function DailyPuzzleCTAComponent({
     onPress();
   }, [onPress]);
 
+  const isDisabled = dailyCompleted && !unlimitedDailyPlays;
+
   const buttonLabel = useMemo(() => {
+    if (dailyCompleted && unlimitedDailyPlays) return 'Play Again';
     if (dailyCompleted) return 'Completed Today';
     if (dailyInProgress) return 'Continue Daily Puzzle';
     return 'Play Daily Puzzle';
-  }, [dailyCompleted, dailyInProgress]);
+  }, [dailyCompleted, dailyInProgress, unlimitedDailyPlays]);
 
   return (
     <Pressable
       onPress={handlePress}
-      disabled={dailyCompleted}
+      disabled={isDisabled}
       accessibilityRole="button"
       accessibilityLabel={buttonLabel}
-      accessibilityState={{ disabled: dailyCompleted }}
+      accessibilityState={{ disabled: isDisabled }}
       style={({ pressed }) => [
         styles.button,
-        pressed && !dailyCompleted && styles.buttonPressed,
+        pressed && !isDisabled && styles.buttonPressed,
       ]}
     >
       <View
         style={[
           styles.buttonContent,
-          dailyCompleted && styles.buttonContentDisabled,
+          isDisabled && styles.buttonContentDisabled,
         ]}
       >
         <Play
           size={20 * scale}
-          color={dailyCompleted ? GAME_COLORS.secondaryLight : GAME_COLORS.white}
+          color={isDisabled ? GAME_COLORS.secondaryLight : GAME_COLORS.white}
           weight="fill"
         />
         <Text
           style={[
             styles.buttonText,
-            dailyCompleted && styles.buttonTextDisabled,
+            isDisabled && styles.buttonTextDisabled,
             {
               fontSize: TYPOGRAPHY.body.fontSize * scale,
             },

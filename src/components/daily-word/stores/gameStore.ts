@@ -8,6 +8,7 @@ import { normalizeKeyState, updateKeyboardFromEvaluation } from '../utils/keyboa
 import { dictionaryService } from '../services/dictionaryService';
 import {
   getSessionStorageKey,
+  loadGameSession,
   saveGameSession,
   removeGameSession,
 } from '../services/persistenceService';
@@ -15,6 +16,7 @@ import { puzzleProvider } from '../services/puzzleService';
 import { statisticsService } from '../services/statisticsService';
 import { getTodayKey } from '../utils/dateUtils';
 import { useStatisticsStore } from './statisticsStore';
+import { useSettingsStore } from './settingsStore';
 import type {
   GameMode,
   GameSession,
@@ -43,6 +45,7 @@ interface GameStoreActions {
   resumeGame: () => void;
   restartGame: () => void;
   resetTodayDaily: () => Promise<void>;
+  replayUnlimitedDaily: () => Promise<void>;
   clearLastResult: () => void;
   persist: () => Promise<void>;
   setElapsedMs: (ms: number) => void;
@@ -307,7 +310,15 @@ export const useGameStore = create<GameStore>((set, get) => ({
           );
 
           if (finalState.mode === 'daily' && (won || lost)) {
-            puzzleProvider.markDailyCompleted(finalState.puzzleKey);
+            const unlimitedDailyPlays = useSettingsStore.getState().settings.unlimitedDailyPlays;
+            if (!unlimitedDailyPlays) {
+              puzzleProvider.markDailyCompleted(finalState.puzzleKey);
+            } else {
+              void puzzleProvider.consumeUnlimitedDailyWord(
+                finalState.puzzleKey,
+                finalState.answer,
+              );
+            }
           }
         }
       }
@@ -344,6 +355,20 @@ export const useGameStore = create<GameStore>((set, get) => ({
     const today = getTodayKey();
     await puzzleProvider.resetDailyPuzzle(today);
     get().startNewGame('daily', today);
+  },
+
+  replayUnlimitedDaily: async () => {
+    const today = getTodayKey();
+    const storageKey = getSessionStorageKey('daily', today);
+    const existing = await loadGameSession(storageKey);
+
+    if (existing && isGameOver(existing.status)) {
+      await puzzleProvider.consumeUnlimitedDailyWord(today, existing.answer);
+    }
+
+    await puzzleProvider.clearDailySession(today);
+    const meta = await puzzleProvider.getUnlimitedDailyPuzzle(today);
+    get().startNewGame('daily', today, meta.answer, meta.puzzleKey);
   },
 
   clearLastResult: () => set({ lastResult: null }),

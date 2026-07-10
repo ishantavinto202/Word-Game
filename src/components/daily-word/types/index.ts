@@ -62,6 +62,7 @@ export interface StatisticsData {
 export interface SettingsData {
   largeTextMode: boolean;
   notificationsEnabled: boolean;
+  unlimitedDailyPlays: boolean;
 }
 
 export interface PuzzleMetadata {

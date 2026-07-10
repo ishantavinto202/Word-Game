@@ -8,6 +8,7 @@ const DEFAULT_STATISTICS: StatisticsData = normalizeStatisticsData({});
 const DEFAULT_SETTINGS: SettingsData = {
   largeTextMode: false,
   notificationsEnabled: false,
+  unlimitedDailyPlays: false,
 };
 
 export async function loadJson<T>(key: string, fallback: T): Promise<T> {
@@ -37,7 +38,8 @@ export async function removeGameSession(key: string): Promise<void> {
 }
 
 export async function loadSettings(): Promise<SettingsData> {
-  return loadJson(STORAGE_KEYS.settings, DEFAULT_SETTINGS);
+  const loaded = await loadJson<Partial<SettingsData>>(STORAGE_KEYS.settings, {});
+  return { ...DEFAULT_SETTINGS, ...loaded };
 }
 
 export async function saveSettings(settings: SettingsData): Promise<void> {

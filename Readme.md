@@ -71,7 +71,7 @@ src/components/daily-word/
 │   ├── board/             # GameBoard, GameRow, GameTile
 │   ├── common/            # ModeButton, StatCard, CountdownDisplay
 │   ├── archive/             # ArchiveHeader, ArchiveCalendar, ArchiveCalendarDay, ArchivePuzzleDetailsCard
-│   ├── home/              # HomeHeader, TodaysPuzzleCard, ScoresCard, AchievementStat, DailyPuzzleCTA, ActionCard, NextPuzzleCountdown
+│   ├── home/              # HomeHeader, TodaysPuzzleCard, ScoresCard, AchievementStat, DailyPuzzleCTA, TestingCard, ActionCard, NextPuzzleCountdown
 │   ├── keyboard/          # GameKeyboard, KeyboardKey
 │   ├── statistics/        # StreakHeroCard, GuessDistributionChart, PlayHistoryTimeline
 │   └── overlays/          # Pause, Victory, Defeat
@@ -131,6 +131,7 @@ Premium grouped settings panel in `components/settings/`:
 
 - Large Text Mode (Accessibility section; scales board, keyboard, overlays, statistics, results)
 - Notifications row (System section; visually disabled with “Coming soon” until backend is ready)
+- Unlimited Daily Plays (testing toggle on Home screen; persisted here)
 - Compact version footer anchors the bottom of the screen
 All settings persist via AsyncStorage.
 
@@ -155,8 +156,9 @@ The home screen uses a modular layout in `components/home/` with a shared typogr
 | `HomeHeader` | Game-branded title, subtitle, Stats/Settings icon buttons |
 | `TodaysPuzzleCard` | Daily puzzle card with status badge and description |
 | `ScoresCard` | Two-panel dashboard: Progress (Streak + Best) and Wins |
+| `TestingCard` | Developer testing toggle for Unlimited Daily Plays |
 | `AchievementStat` | Shared stat metric with tile and embedded variants |
-| `DailyPuzzleCTA` | Sticky bottom primary action (Play / Continue / Completed Today) |
+| `DailyPuzzleCTA` | Sticky bottom primary action (Play / Continue / Play Again / Completed Today) |
 | `ActionCard` | Large game mode cards for Practice and Archive |
 
 ---
@@ -275,6 +277,12 @@ rm -rf node_modules package-lock.json && npm install
 ---
 
 ## Changelog
+
+### 2026-07-10 — Unlimited Daily Plays testing toggle
+
+- Added a compact **Testing** card on the Home screen (below Progress/Wins, above the bottom CTA) with an **Unlimited Daily Plays** toggle.
+- Setting persists via `settingsStore`; when enabled, today's Daily Challenge can be replayed with a **Play Again** CTA that draws the next word from a shuffled pool (no repeats until every answer word has been used, then the pool reshuffles).
+- Countdown is hidden while unlimited plays is on; streaks, wins, statistics, archive, and other settings are untouched.
 
 ### 2026-06-19 — Home screen game dashboard redesign
 

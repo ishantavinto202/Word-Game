@@ -5,4 +5,5 @@ export const STORAGE_KEYS = {
   practice: 'daily-word:practice',
   archive: (dateKey: string) => `daily-word:archive:${dateKey}`,
   dailyCompleted: (dateKey: string) => `daily-word:daily-completed:${dateKey}`,
+  unlimitedDailyPool: (dateKey: string) => `daily-word:unlimited-pool:${dateKey}`,
 } as const;

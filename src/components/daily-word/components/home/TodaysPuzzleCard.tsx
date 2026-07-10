@@ -23,6 +23,7 @@ interface TodaysPuzzleCardProps {
   dailyCompleted: boolean;
   dailyInProgress: boolean;
   guessCount: number;
+  unlimitedDailyPlays: boolean;
 }
 
 interface StatusBadgeProps {
@@ -106,6 +107,7 @@ function TodaysPuzzleCardComponent({
   dailyCompleted,
   dailyInProgress,
   guessCount,
+  unlimitedDailyPlays,
 }: TodaysPuzzleCardProps) {
   const largeText = useSettingsStore(selectLargeTextMode);
   const scale = largeText ? LARGE_TEXT_SCALE : 1;
@@ -126,6 +128,9 @@ function TodaysPuzzleCardComponent({
   }, [dailyCompleted, dailyInProgress, guessCount, dailyStatus]);
 
   const description = useMemo(() => {
+    if (dailyCompleted && unlimitedDailyPlays) {
+      return 'You conquered today\u2019s puzzle. Tap Play Again for a new random word.';
+    }
     if (dailyCompleted) {
       return 'You conquered today\u2019s puzzle. Come back tomorrow for a new challenge!';
     }
@@ -133,7 +138,7 @@ function TodaysPuzzleCardComponent({
       return 'Your game is waiting. Finish today\u2019s word to keep your streak alive.';
     }
     return 'One puzzle. Six guesses. Can you solve today\u2019s word?';
-  }, [dailyCompleted, dailyInProgress]);
+  }, [dailyCompleted, dailyInProgress, unlimitedDailyPlays]);
 
   return (
     <View style={styles.card}>

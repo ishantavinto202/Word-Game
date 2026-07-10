@@ -41,3 +41,7 @@ export function selectLargeTextMode(state: SettingsStore) {
 export function selectSettings(state: SettingsStore) {
   return state.settings;
 }
+
+export function selectUnlimitedDailyPlays(state: SettingsStore) {
+  return state.settings.unlimitedDailyPlays;
+}

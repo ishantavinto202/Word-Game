@@ -1,4 +1,5 @@
 import { dictionaryService } from './dictionaryService';
+import { unlimitedDailyPoolService } from './unlimitedDailyPoolService';
 import { hashString } from '../utils/hash';
 import { formatHeaderDate, getTodayKey, parseDateKey } from '../utils/dateUtils';
 import type { GameMode, PuzzleMetadata } from '../types';
@@ -43,9 +44,33 @@ class LocalPuzzleProvider implements IPuzzleProvider {
     await saveJson(STORAGE_KEYS.dailyCompleted(dateKey), true);
   }
 
+  async getUnlimitedDailyPuzzle(dateKey: string): Promise<PuzzleMetadata> {
+    const answer = await unlimitedDailyPoolService.drawNextWord(dateKey);
+
+    return {
+      puzzleKey: dateKey,
+      answer,
+      mode: 'daily',
+      dateLabel: 'Daily Challenge',
+    };
+  }
+
+  async consumeUnlimitedDailyWord(dateKey: string, word: string): Promise<void> {
+    await unlimitedDailyPoolService.consumeWord(dateKey, word);
+  }
+
+  async clearUnlimitedDailyPool(dateKey: string): Promise<void> {
+    await unlimitedDailyPoolService.clearPool(dateKey);
+  }
+
+  async clearDailySession(dateKey: string): Promise<void> {
+    await removeGameSession(STORAGE_KEYS.daily(dateKey));
+  }
+
   async resetDailyPuzzle(dateKey: string): Promise<void> {
     await AsyncStorage.removeItem(STORAGE_KEYS.dailyCompleted(dateKey));
     await removeGameSession(STORAGE_KEYS.daily(dateKey));
+    await unlimitedDailyPoolService.clearPool(dateKey);
   }
 
   getArchiveStartDateKey(): string {
